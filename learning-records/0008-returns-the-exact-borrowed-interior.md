@@ -1,0 +1,3 @@
+# Returns the exact borrowed interior
+
+The learner revised unquote to return a byte-range slice that removes exactly the first and last ASCII quote, and corrected the quoted-empty test input. Compilation, execution, and independent checks pass for ordinary, empty, single-character, Unicode, and adjacent-interior-quote cases; every result borrows the original unchanged storage. In the follow-up, the learner correctly explained that main retains ownership through report and that the returned view cannot remain usable after report is dropped; both the implementation and the ownership check for exercise 2 are complete.

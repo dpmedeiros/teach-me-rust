@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rust first steps · Reference</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Course navigation">
+    <a href="../lessons/0001-follow-a-string-through-a-call.html">Lesson 01</a>
+    <a href="../lessons/0002-borrow-a-string-for-a-call.html">Lesson 02</a>
+    <a href="#cargo">Cargo commands</a>
+    <a href="#glossary">Glossary</a>
+  </nav>
+  <header>
+    <p class="eyebrow">Rust for a C programmer · Quick reference</p>
+    <h1>First steps</h1>
+    <p class="lede">The commands and terms used in your first Rust lessons.</p>
+  </header>
+
+  <h2 id="cargo">Work inside the project directory</h2>
+  <table>
+    <thead><tr><th scope="col">Command</th><th scope="col">Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>cargo check</code></td><td>Check compilation without generating the executable.
+        Some errors appear only during a full build.</td></tr>
+      <tr><td><code>cargo build</code></td><td>Build the project; the default development executable is under
+        <code>target/debug/</code>.</td></tr>
+      <tr><td><code>cargo run</code></td><td>Build as needed, then run the program.</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><code>Cargo.toml</code> describes the package and its dependencies;
+    <code>src/main.rs</code> is the conventional source file for its default executable.
+    <a href="https://doc.rust-lang.org/book/ch01-03-hello-cargo.html">Cargo introduction</a> ·
+    <a href="https://doc.rust-lang.org/book/ch01-03-hello-cargo.html#building-and-running-a-cargo-project">Building, running, and checking</a> ·
+    <a href="https://doc.rust-lang.org/cargo/commands/cargo-check.html">Optional command details: cargo check</a>.</p>
+
+  <h2 id="syntax">Read the first program</h2>
+  <table>
+    <thead><tr><th scope="col">Syntax</th><th scope="col">Meaning here</th></tr></thead>
+    <tbody>
+      <tr><td><code>fn show(name: String)</code></td><td>Define a function taking an owned string by value.</td></tr>
+      <tr><td><code>let name = …;</code></td><td>Introduce a variable; infer its type from the expression.</td></tr>
+      <tr><td><code>String::from("report.txt")</code></td><td>Create an owned, growable UTF-8 string from a literal.</td></tr>
+      <tr><td><code>println!("{name}");</code></td><td>Format the value and print it with a newline.
+        This use does not consume the string.</td></tr>
+      <tr><td><code>let count: u32 = 7;</code></td><td>Declare an unsigned 32-bit integer explicitly.</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><a href="https://doc.rust-lang.org/book/ch03-03-how-functions-work.html">Functions</a> ·
+    <a href="https://doc.rust-lang.org/book/ch03-02-data-types.html">Types and inference</a> ·
+    <a href="https://doc.rust-lang.org/book/ch08-02-strings.html#defining-strings">The String type</a> ·
+    <a href="https://doc.rust-lang.org/book/ch02-00-guessing-game-tutorial.html#printing-values-with-println-placeholders">Printing values</a> ·
+    <a href="https://doc.rust-lang.org/book/ch05-02-example-structs.html#adding-functionality-with-derived-traits">Printing and ownership</a>.</p>
+
+  <h3 id="format-expressions">Print a computed value</h3>
+  <p>A placeholder such as <code>{text}</code> can capture a variable name. A method call such as
+    <code>text.len()</code> goes in the macro's argument list, with a placeholder in the format string:</p>
+  <pre><code>println!("{text}: {} bytes", text.len());</code></pre>
+  <p>Or give the formatting argument a name:</p>
+  <pre><code>println!("{text}: {len} bytes", len = text.len());</code></pre>
+  <p>Here <code>len =</code> names the formatting argument; it does not declare a local variable.
+    <code>{text.len()}</code> is not a valid placeholder. Keeping a separate local <code>len</code>
+    variable is also a valid choice.
+    <a href="https://doc.rust-lang.org/book/ch02-00-guessing-game-tutorial.html#printing-values-with-println-placeholders">The Rust Book: variable and expression placeholders</a> ·
+    <a href="https://doc.rust-lang.org/std/fmt/index.html#named-parameters">Optional syntax details: named formatting arguments</a>.</p>
+
+  <h2 id="borrowing">Choose the argument’s ownership</h2>
+  <table>
+    <thead><tr><th scope="col">Parameter and call</th><th scope="col">Effect on the caller’s String</th></tr></thead>
+    <tbody>
+      <tr><td><code>name: String</code><br><code>show(name)</code></td><td>Move ownership into the function.</td></tr>
+      <tr><td><code>name: &amp;String</code><br><code>show(&amp;name)</code></td><td>Borrow the owning String object; the caller keeps ownership.</td></tr>
+      <tr><td><code>name: &amp;str</code><br><code>show(&amp;name)</code></td><td>Borrow its text; Rust converts the reference to a text view. The caller keeps ownership.</td></tr>
+    </tbody>
+  </table>
+  <p>With the <code>&amp;str</code> parameter, <code>show("inline.txt")</code> also works:
+    string literals are already <code>&amp;str</code>. Their full type is <code>&amp;'static str</code>:
+    a pointer-and-length view of UTF-8 bytes stored in the program's binary and valid for the entire
+    program. There is no owning String object behind the literal. <code>String::from("inline.txt")</code>
+    creates an owned copy. The <code>&amp;String</code> parameter requires an actual String object to borrow.</p>
+  <p><code>String</code> is a standard-library type; <code>str</code> is a built-in UTF-8 text type whose size depends on its contents.
+    <code>&amp;str</code> means a reference to that type, carrying a pointer and byte length.
+    <code>&amp;String</code> instead refers to the owning String object, which tracks a buffer's pointer,
+    length, and capacity. Neither reference owns or frees the text.
+    <a href="../lessons/0002-borrow-a-string-for-a-call.html#text-types">Compare the three types</a>.</p>
+  <p class="note"><a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">References and borrowing</a> ·
+    <a href="https://doc.rust-lang.org/book/ch04-03-slices.html#string-slices-as-parameters">String slices as parameters</a> ·
+    <a href="../lessons/0002-borrow-a-string-for-a-call.html">Practice in lesson 02</a>.</p>
+
+  <h2 id="byte-types">Raw bytes and text</h2>
+  <table>
+    <thead><tr><th scope="col">Purpose</th><th scope="col">Bytes</th><th scope="col">UTF-8 text</th></tr></thead>
+    <tbody>
+      <tr><td>Owned, growable buffer</td><td><code>Vec&lt;u8&gt;</code></td><td><code>String</code></td></tr>
+      <tr><td>Shared borrowed view</td><td><code>&amp;[u8]</code></td><td><code>&amp;str</code></td></tr>
+    </tbody>
+  </table>
+  <p><code>[u8; N]</code> is a fixed array of N bytes; N is part of its type.
+    <code>[u8]</code> is a byte slice with no fixed length in its type;
+    <code>&amp;[u8]</code> carries a pointer and a runtime length.
+    Byte arrays and slices permit any byte values. The distinct <code>str</code> type requires valid UTF-8.</p>
+  <pre><code>let data: [u8; 4] = [0x00, 0x7f, 0x80, 0xff];
+let view: &amp;[u8] = &amp;data;
+let middle: &amp;[u8] = &amp;data[1..3]; // two bytes; end index excluded</code></pre>
+  <p class="note"><a href="https://doc.rust-lang.org/book/ch03-02-data-types.html#the-array-type">The Rust Book: arrays</a> ·
+    <a href="https://doc.rust-lang.org/book/ch04-03-slices.html#other-slices">Other slices</a> ·
+    <a href="https://doc.rust-lang.org/book/ch08-01-vectors.html">Growable vectors</a> ·
+    <a href="https://doc.rust-lang.org/book/ch08-02-strings.html#defining-strings">UTF-8 string types</a>.</p>
+
+  <h2 id="glossary">Ownership vocabulary</h2>
+  <dl>
+    <dt>Owner</dt>
+    <dd>The variable or containing value responsible for a value’s cleanup. In lesson 01,
+      responsibility passes from <code>main</code>’s local variable to <code>show</code>’s parameter.</dd>
+    <dt>Move</dt>
+    <dd>Transfer ownership. The previous location can no longer supply that value. “Move” describes
+      what the program may do; the compiler may optimize away physical data movement.</dd>
+    <dt>Drop</dt>
+    <dd>Clean up a value. On normal scope exit, Rust drops the values still owned there.
+      Moving a value transfers cleanup responsibility to the new owner.
+      Dropping our <code>String</code> releases its heap buffer. Its last use alone does not trigger cleanup;
+      in lesson 02 it remains owned until <code>main</code>’s scope ends.</dd>
+    <dt>Copy</dt>
+    <dd>A type’s permission for implicit bitwise copying. Integers such as <code>u32</code> have it;
+      <code>String</code> does not. It is not a stack-versus-heap rule.</dd>
+    <dt>Clone</dt>
+    <dd>An explicit operation, written <code>value.clone()</code>. For <code>String</code>, it creates
+      another owned string with copied text. Cloning costs depend on the type.</dd>
+  </dl>
+  <p class="note"><a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">Ownership</a> ·
+    <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html#stack-only-data-copy">Copy</a> ·
+    <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html#variables-and-data-interacting-with-clone">Clone</a> ·
+    <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html#memory-and-allocation">Automatic cleanup</a>.</p>
+
+  <p class="note">Cleanup may release resources such as locks as well as memory.
+    Use <code>drop(name)</code> to end ownership of this <code>String</code> and clean it up early.
+    <a href="../lessons/0002-borrow-a-string-for-a-call.html#cleanup-timing">Why cleanup timing matters</a> ·
+    <a href="https://doc.rust-lang.org/book/ch15-03-drop.html">Dropping a value early</a>.</p>
+
+  <h2 id="borrowing-glossary">Borrowing vocabulary</h2>
+  <dl>
+    <dt>Borrowing</dt>
+    <dd>Accessing data while ownership remains elsewhere. Creating a reference borrows a value.</dd>
+    <dt>Reference</dt>
+    <dd>The value that provides borrowed access. In <code>let r = &amp;name;</code>,
+      <code>&amp;name</code> borrows <code>name</code>, and <code>r</code> holds a shared reference.
+      Rust checks its validity; it does not permit changing this string through it.</dd>
+    <dt>Shared string slice (<code>&amp;str</code>)</dt>
+    <dd>A borrowed view of UTF-8 text with a byte length, covering all or part of a string. This is the usual parameter type for reading text, including an entire string.</dd>
+  </dl>
+  <p class="note"><a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">References and borrowing</a> ·
+    <a href="https://doc.rust-lang.org/book/ch04-03-slices.html#string-slices">String slices</a>.</p>
+
+  <h2 id="returning-values">Returning ownership or a borrow</h2>
+  <p>Return <code>String</code> when handing a newly allocated text buffer to the caller;
+    ownership moves out of the function and the buffer remains allocated. Return <code>&amp;str</code>
+    when lending text whose storage remains valid after the function returns. A reference does not
+    keep its allocation alive. The compiler rejects returning a borrow into a local String that
+    would be dropped, and rejects dropping an owner before a later use of its borrowed view.</p>
+  <p><strong>Lifetime</strong>: the region of code for which a reference is valid. In
+    <code>fn trimmed_name(name: &amp;str) -&gt; &amp;str</code>, Rust infers the relationship between
+    the input and returned borrow. The borrow can continue after the call; the text must remain valid.
+    <a href="../lessons/0002-borrow-a-string-for-a-call.html#returned-borrows">Example and compiler checks</a> ·
+    <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html#dangling-references">The Rust Book: dangling references</a>.</p>
+
+  <footer>
+    <p>To read a use-after-move diagnostic, find the attempted use, the earlier move, and the type
+      that was moved. Then explain which part of the program should own that value.</p>
+    <p><a href="../lessons/0001-follow-a-string-through-a-call.html#try-it">Return to the experiment</a>.</p>
+    <p><a href="../lessons/0002-borrow-a-string-for-a-call.html#try-it">Practice a borrowed argument</a>.</p>
+  </footer>
+</main>
+</body>
+</html>

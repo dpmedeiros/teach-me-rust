@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02 · Borrow a string for a call</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Course navigation">
+    <a href="0001-follow-a-string-through-a-call.html">Previous: moving a String</a>
+    <a href="../reference/rust-first-steps.html#borrowing">Borrowing reference</a>
+    <a href="#try-it">Try the experiment</a>
+  </nav>
+  <header>
+    <p class="eyebrow">Rust for a C programmer · Lesson 02 · 5–10 minutes</p>
+    <h1>Borrow a string for a call</h1>
+    <p class="lede">Let a function read your text, then keep using the same owned string.</p>
+  </header>
+
+  <section class="exercise" aria-labelledby="recall-title">
+    <h2 id="recall-title">First, recall the move</h2>
+    <p>In lesson 01, <code>show(name: String)</code> received <code>show(name)</code>.
+      Who owned the string during that call, and could <code>main</code> use it afterward?</p>
+    <details>
+      <summary>Check the earlier rule</summary>
+      <p>The parameter inside <code>show</code> owned it. Passing the <code>String</code> by value
+        moved it out of <code>main</code>; returning did not give it back.
+        <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html#ownership-and-functions">Ownership and functions</a>.</p>
+    </details>
+  </section>
+
+  <h2 id="borrow">Read without taking ownership</h2>
+  <p><strong>Borrowing</strong> means accessing data while ownership stays elsewhere.
+    Creating a <strong>reference</strong> borrows a value: in <code>let r = &amp;name;</code>,
+    <code>&amp;name</code> borrows <code>name</code>, and <code>r</code> holds the resulting reference.
+    Rust checks that the referenced data stays valid while you use it.
+    <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">References and borrowing</a>.</p>
+  <h3 id="text-types">String, &amp;String, and &amp;str</h3>
+  <p><code>&amp;T</code> means a shared reference to a value of type <code>T</code>.
+    <strong>Shared</strong> means you can read through this reference, but cannot use it to change this text.
+    Start with the owner, then distinguish two ways to borrow:</p>
+  <table>
+    <thead><tr><th scope="col">Type</th><th scope="col">What it represents</th></tr></thead>
+    <tbody>
+      <tr><td><code>String</code></td><td>A standard-library type that owns a growable UTF-8 buffer, tracking its pointer, byte length, and capacity. Dropping it releases its allocation.</td></tr>
+      <tr><td><code>&amp;String</code></td><td>A shared reference to that owning String object. It does not own or free the buffer.</td></tr>
+      <tr><td><code>&amp;str</code></td><td>A shared view of UTF-8 text: a pointer to the bytes plus their byte length. It does not own or free the text.</td></tr>
+    </tbody>
+  </table>
+  <p><code>str</code> is a built-in language type for a sequence of UTF-8 text bytes; <code>&amp;str</code>
+    is a reference to that type, not shorthand for <code>&amp;String</code>.
+    A <code>str</code> has no fixed size at compile time, so we normally access it through a reference
+    that carries its length. Such a view can cover a whole String, part of one, or text stored in the
+    program as a string literal. Creating the view does not copy the text.
+    <a href="https://doc.rust-lang.org/book/ch08-02-strings.html#defining-strings">The Rust Book: defining strings</a> ·
+    <a href="https://doc.rust-lang.org/book/ch04-03-slices.html#string-slices">String slices</a>.</p>
+  <p>For a helper that only reads text, <code>&amp;str</code> is the usual choice even for the entire string. It allows more inputs than
+    <code>&amp;String</code>: it does not require an owning String object. Think of the purpose served
+    by a C <code>const char *</code> plus a length, with validity checked by Rust and no required
+    terminating zero. The function below uses that more general view.
+    <a href="https://doc.rust-lang.org/book/ch04-03-slices.html#string-slices-as-parameters">String slices as parameters</a>.</p>
+  <details>
+    <summary>What if the data is arbitrary bytes?</summary>
+    <p><code>u8</code> is an unsigned eight-bit integer. A fixed array of four bytes has type
+      <code>[u8; 4]</code>; a borrowed byte slice has type <code>&amp;[u8]</code>.
+      The slice carries a pointer and a length, so its type does not specify a fixed byte count.
+      <code>Vec&lt;u8&gt;</code> is an owned, growable byte buffer.
+      Unlike string types, these byte containers allow any byte sequence, including invalid UTF-8.
+      <a href="../reference/rust-first-steps.html#byte-types">Compare byte and text types</a> ·
+      <a href="https://doc.rust-lang.org/book/ch03-02-data-types.html#the-array-type">The Rust Book: arrays</a> ·
+      <a href="https://doc.rust-lang.org/book/ch04-03-slices.html#other-slices">Other slices</a>.</p>
+  </details>
+
+  <p class="label">The supplied exercises/borrowing/src/main.rs</p>
+  <pre><code>fn show(name: &amp;str) {
+    println!("{name}");
+}
+
+fn main() {
+    let name = String::from("report.txt");
+    show(&amp;name);
+    println!("still owned: {name}");
+}</code></pre>
+  <p><code>&amp;str</code> in the parameter type describes the view accepted.
+    <code>&amp;name</code> at the call creates an <code>&amp;String</code>, which Rust automatically converts
+    to <code>&amp;str</code>. The function borrows text without cloning it or taking ownership.
+    <a href="https://doc.rust-lang.org/book/ch04-03-slices.html#string-slices-as-parameters">String slices as parameters</a>.</p>
+
+  <h2 id="run">Predict the output, then run</h2>
+  <p>Open <a href="../exercises/borrowing/src/main.rs"><code>src/main.rs</code></a> and run the supplied project:</p>
+  <pre><code>cd "/home/dmedeiros/Documents/ChatGPT/Teach Me Rust/exercises/borrowing"
+cargo run</code></pre>
+  <details>
+    <summary>Compare output and cleanup</summary>
+    <pre><code>report.txt
+still owned: report.txt</code></pre>
+    <p><code>main</code> owns the <code>String</code> throughout. Ending <code>show</code>’s reference
+      does not free the text. In this program, the <code>String</code> is dropped when <code>main</code>
+      finishes normally.
+      <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">Borrowed arguments and cleanup</a>.</p>
+    <p>At scope exit, Rust drops values still owned there. A move transfers cleanup responsibility
+      to the new owner; the last use alone does not trigger cleanup.
+      If you add another print that does not mention <code>name</code> after the final print above,
+      the <code>String</code> is still dropped at <code>main</code>’s closing brace.
+      <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html#memory-and-allocation">The Rust Book: cleanup at scope exit</a>.</p>
+  </details>
+
+  <details id="cleanup-timing">
+    <summary>Why wait for scope exit?</summary>
+    <p>Cleanup can affect the rest of a program. A <strong>lock guard</strong> is a value that keeps
+      a mutex locked until the guard is dropped. If the block keeps ownership of the guard, the
+      lock remains held until that block ends, even when later statements do not mention the guard.
+      Dropping it at its last use could release the lock before the protected work finishes.
+      <a href="https://doc.rust-lang.org/book/ch16-03-shared-state.html#the-api-of-mutext">The Rust Book: lock guards and cleanup</a>.</p>
+    <p>Moving the guard into a function transfers responsibility for releasing the lock. That function
+      may drop it, return it, or move it elsewhere; the caller can no longer assume the lock is still
+      held after the call. If later work requires the lock, keep the guard and lend the function a
+      reference. Scope exit drops values still owned there; the original scope does not clean up
+      a value it has moved away.
+      <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html#ownership-and-functions">The Rust Book: ownership and functions</a>.</p>
+    <p>The guard and borrow checks protect access to the mutex’s data. They do not establish that
+      your whole operation holds its locks for long enough or in the right order; safe Rust programs
+      can still have synchronization logic errors and deadlocks.
+      <a href="https://doc.rust-lang.org/book/ch16-03-shared-state.html">The Rust Book: shared-state concurrency and deadlocks</a>.</p>
+    <p>For the string example, <code>drop(name)</code> explicitly requests earlier cleanup. It takes
+      ownership of the <code>String</code> and frees its buffer before returning; <code>name</code>
+      cannot be used afterward. An inner block also lets you choose an earlier scope exit.
+      <a href="https://doc.rust-lang.org/book/ch15-03-drop.html">The Rust Book: dropping a value early</a>.</p>
+  </details>
+
+  <details id="caller-held-guard">
+    <summary>Example: keep the lock guard in the caller</summary>
+    <p>The caller owns a <code>MutexGuard</code>, the value that keeps this mutex locked.
+      The helper borrows the protected counter. It checks availability and decrements the counter
+      while the same lock is held.
+      <a href="https://doc.rust-lang.org/book/ch16-03-shared-state.html#the-api-of-mutext">The Rust Book: mutexes and guards</a>.</p>
+    <pre><code>use std::sync::Mutex;
+
+fn take_one(stock: &amp;mut u32) -&gt; bool {
+    if *stock == 0 {
+        return false;
+    }
+
+    *stock -= 1;
+    true
+}
+
+fn main() {
+    let stock = Mutex::new(1_u32);
+
+    {
+        let mut guard = stock.lock().expect("stock lock poisoned");
+        let taken = take_one(&amp;mut *guard);
+        println!("taken: {taken}, remaining: {}", *guard);
+        // The caller still owns the guard after the helper returns.
+    } // Dropping the guard releases the lock here.
+
+    println!("lock released");
+}</code></pre>
+    <p><code>*guard</code> accesses the protected <code>u32</code>; <code>&amp;mut *guard</code> lends
+      a mutable reference to that counter. <code>let mut guard</code> permits this mutable access.
+      Inside the helper, <code>*stock</code> accesses the same counter through the reference.
+      The guard implements <code>Deref</code> and <code>DerefMut</code>, Rust interfaces that define
+      shared and mutable dereferencing.
+      <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html#mutable-references">Mutable references</a> ·
+      <a href="https://doc.rust-lang.org/book/ch15-02-deref.html#following-the-reference-to-the-value">Following a reference with *</a>.</p>
+    <p>The helper receives <code>&amp;mut u32</code>, so it cannot drop the caller’s guard or unlock
+      this mutex. The guard remains in the inner block after the helper returns and is dropped
+      at that block’s closing brace, even though the last explicit use is the preceding print.</p>
+    <p><code>-&gt; bool</code> declares the return type. The final <code>true</code> has no semicolon,
+      so it becomes the return value; an empty counter returns <code>false</code> early.
+      <a href="https://doc.rust-lang.org/book/ch03-03-how-functions-work.html#functions-with-return-values">Functions with return values</a>.</p>
+    <p>The example uses one thread to isolate lock duration. <code>expect</code> panics if locking reports
+      a poisoned mutex, which can happen after a thread panics while holding it.</p>
+    <p>Run the saved <a href="../exercises/borrowing/examples/guard_in_caller.rs">guard example</a>
+      from the borrowing project. Cargo treats a file in <code>examples/</code> as an example executable:</p>
+    <pre><code>cd "/home/dmedeiros/Documents/ChatGPT/Teach Me Rust/exercises/borrowing"
+cargo run --offline --example guard_in_caller</code></pre>
+    <p>Expected output:</p>
+    <pre><code>taken: true, remaining: 0
+lock released</code></pre>
+  </details>
+
+  <details id="returned-borrows">
+    <summary>Can a function return a borrow?</summary>
+    <p>A function can return a reference to data that remains valid after the call.
+      The borrow can continue after the function returns; it is not limited to the function's execution.
+      A returned reference does not keep an allocation alive. Rust rejects a reference into a local
+      String that would be dropped on return. If the function creates and owns a new buffer, return
+      its String to transfer ownership to the caller.
+      <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html#dangling-references">The Rust Book: dangling references</a>.</p>
+    <pre><code>fn make_name() -&gt; String {
+    // Return the owned String; ownership moves to the caller.
+    String::from(&quot;  report.txt  &quot;)
+}
+
+fn trimmed_name(name: &amp;str) -&gt; &amp;str {
+    // The returned view borrows the caller&#x27;s bytes.
+    name.trim()
+}
+
+fn main() {
+    let name = make_name();
+    let view = trimmed_name(&amp;name);
+    println!(&quot;{view}&quot;);
+} // The owned String is dropped here.</code></pre>
+    <p><code>make_name</code> allocates the text and returns its owner. Moving that String into
+      <code>main</code>'s <code>name</code> does not copy the text or free the buffer.
+      <code>trimmed_name</code> then returns a view that excludes surrounding whitespace, using
+      <code>trim()</code>. The bytes remain owned by <code>name</code>.
+      <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html#return-values-and-scope">Returning ownership</a>.</p>
+    <p>A reference's <strong>lifetime</strong> is the region of code for which it is valid.
+      With this single borrowed input, Rust infers the relationship between input and output lifetimes:
+      the returned view can be used only while the borrowed text stays valid. This relationship does
+      not extend the owner's life. Returning a reference to a local owner that is dropped is rejected
+      at compile time, as is inserting <code>drop(name);</code> before the later use of <code>view</code>.
+      Dropping <code>name</code> after the final use of <code>view</code> is allowed.
+      <a href="https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html#lifetime-elision">Optional reading: inferred lifetime relationships</a>.</p>
+    <p>Run the saved <a href="../exercises/borrowing/examples/returned_borrow.rs">returned-borrow example</a>
+      from the borrowing project with <code>cargo run --offline --example returned_borrow</code>.
+      It prints <code>report.txt</code>.</p>
+  </details>
+
+  <section class="exercise" id="try-it" aria-labelledby="prediction-title">
+    <h2 id="prediction-title">Remove one character</h2>
+    <p>Change <code>show(&amp;name)</code> to <code>show(name)</code>. Predict whether this version compiles,
+      then save and run <code>cargo check</code>.</p>
+    <details>
+      <summary>Read the diagnostic</summary>
+      <p>Expect <code>E0308</code>, “mismatched types”: the function requires <code>&amp;str</code>,
+        but the argument is <code>String</code>. This signature asks for a borrowed view, so supplying
+        the owned value does not satisfy it. Rust suggests borrowing with <code>&amp;name</code>.</p>
+      <p>Restore the <code>&amp;</code> and run <code>cargo check</code> again. It should succeed.
+        <a href="https://doc.rust-lang.org/book/ch01-03-hello-cargo.html#building-and-running-a-cargo-project">Cargo’s check/run cycle</a>.</p>
+    </details>
+  </section>
+
+  <section class="exercise" id="literal" aria-labelledby="literal-title">
+    <h2 id="literal-title">Try a different source of text</h2>
+    <p>Add <code>show("inline.txt");</code> after the existing call. Does this need an <code>&amp;</code>
+      too? Predict, then run it.</p>
+    <details>
+      <summary>Check the argument’s type</summary>
+      <p>The literal is already <code>&amp;str</code>. Its UTF-8 bytes are stored in the program's
+        binary; there is no owning String object behind this literal and no growable heap buffer to
+        allocate or free. The view still carries a pointer and a byte length. Its full type is
+        <code>&amp;'static str</code>: <code>'static</code> means the referenced text remains valid
+        for the entire program. <code>String::from("inline.txt")</code> instead creates an owned copy.
+        The call prints <code>inline.txt</code> between the original two lines.
+        <a href="https://doc.rust-lang.org/book/ch04-03-slices.html#string-literals-as-slices">String literals as slices</a>.</p>
+    </details>
+  </section>
+
+  <h2 id="from-scratch">Build two programs from scratch</h2>
+  <p>Create a separate Cargo project for each exercise, then replace its generated
+    <code>src/main.rs</code> with your own program. Choose the function signatures yourself.
+    Use the standard library; no dependencies are needed.</p>
+  <pre><code>cd "/home/dmedeiros/Documents/ChatGPT/Teach Me Rust"
+cargo new exercises/text-report
+cargo new exercises/unquote</code></pre>
+  <p>Inside each project, use <code>cargo check</code> while writing and <code>cargo run</code>
+    to compare your output with the examples below.
+    <a href="https://doc.rust-lang.org/book/ch01-03-hello-cargo.html#creating-a-project-with-cargo">The Rust Book: creating a Cargo project</a>.</p>
+
+  <section class="exercise" id="exercise-text-report" aria-labelledby="text-report-title">
+    <h2 id="text-report-title">1. Report text without taking ownership</h2>
+    <p>Write a function named <code>report</code> that reads text and prints the text followed by
+      its length in bytes. Choose a parameter type that accepts both borrowed String contents and literals.</p>
+    <ol>
+      <li>In <code>main</code>, create an owned String containing <code>notes.md</code>.</li>
+      <li>Call <code>report</code> with that string, then call the same function with the literal <code>README</code>.</li>
+      <li>After both calls, print the original owned string again from <code>main</code>.</li>
+      <li>Keep ownership in <code>main</code>. The helper must not clone the input or create an owned copy.</li>
+    </ol>
+    <p>Expected output:</p>
+    <pre><code>notes.md: 8 bytes
+README: 6 bytes
+still owned: notes.md</code></pre>
+    <p>Also check that an empty input reports zero bytes and <code>café</code> reports five bytes.
+      For the latter case, the final letter is the single character <code>é</code>.</p>
+    <details>
+      <summary>Method reminder</summary>
+      <p><code>text.len()</code> gives the byte length. The task is to choose the input type and
+        call syntax that let one function read either source of text without taking ownership.
+        <a href="https://doc.rust-lang.org/book/ch04-03-slices.html#string-slices-as-parameters">The Rust Book: string slices as parameters</a>.</p>
+    </details>
+    <p>For review: explain why the final print in <code>main</code> is allowed and whether either
+      call transfers ownership of the original String.</p>
+  </section>
+
+  <section class="exercise" id="exercise-unquote" aria-labelledby="unquote-title">
+    <h2 id="unquote-title">2. Return a borrowed view without the outer quotes</h2>
+    <p>Write a function named <code>unquote</code>. It receives text surrounded by ASCII double quotes
+      and returns a borrowed view with exactly the first and last quote removed. Preserve every byte
+      between them, including any additional quote characters.</p>
+    <ol>
+      <li>Assume the input always starts and ends with <code>"</code> and contains at least those
+        two bytes. You do not need to validate malformed input or interpret escape sequences.</li>
+      <li>Return a view of the existing bytes. Do not allocate a new string, clone the input, or modify it.</li>
+      <li>In <code>main</code>, create an owned String whose contents are <code>"report.txt"</code>,
+        including the two quote characters. Call your function and print its result.</li>
+      <li>Print the original String afterward to demonstrate that it still contains the quotes.</li>
+    </ol>
+    <p>Expected output:</p>
+    <pre><code>unquoted: report.txt
+original: "report.txt"</code></pre>
+    <p>Check these inputs too. The source-code column distinguishes quote characters in the data
+      from the quotes that delimit a Rust literal. The first input contains two quote characters;
+      the Rust literal <code>""</code> alone would contain zero characters.</p>
+    <table>
+      <thead><tr><th scope="col">Input contents</th><th scope="col">Rust literal for input</th><th scope="col">Returned contents</th></tr></thead>
+      <tbody>
+        <tr><td><code>&quot;&quot;</code></td><td><code>&quot;\&quot;\&quot;&quot;</code></td><td>Empty text</td></tr>
+        <tr><td><code>&quot;a&quot;</code></td><td><code>&quot;\&quot;a\&quot;&quot;</code></td><td><code>a</code></td></tr>
+        <tr><td><code>&quot;café&quot;</code></td><td><code>&quot;\&quot;café\&quot;&quot;</code></td><td><code>café</code></td></tr>
+        <tr><td><code>&quot;&quot;a&quot;&quot;</code></td><td><code>&quot;\&quot;\&quot;a\&quot;\&quot;&quot;</code></td><td><code>&quot;a&quot;</code></td></tr>
+      </tbody>
+    </table>
+    <details>
+      <summary>Syntax reminders, if needed</summary>
+      <p><code>&amp;text[start..end]</code> borrows a range of bytes; the end position is excluded.
+        <code>text.len()</code> returns the byte length. String slice boundaries must lie between
+        complete UTF-8 characters. The outer ASCII quotes each occupy one byte.
+        <a href="https://doc.rust-lang.org/book/ch04-03-slices.html#string-slices">The Rust Book: string slices</a>.</p>
+      <p>As in C, <code>\"</code> inside a normal string literal represents one double-quote character.
+        With one borrowed input and a returned view, Rust can infer the lifetime relationship;
+        you do not need explicit lifetime annotations for this exercise.</p>
+    </details>
+    <p>For review: identify the owner of the returned text, and explain whether the returned view
+      can remain usable after that owner is dropped.</p>
+  </section>
+
+  <footer>
+    <p>Start with the text-report exercise. When it is ready, ask for a review of
+      <code>exercises/text-report/src/main.rs</code> and include your ownership explanation.
+      Ask about any syntax or compiler message that gets in the way, then move to unquote.</p>
+    <p class="note">Primary reading: the opening of
+      <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">References and Borrowing</a>,
+      before “Mutable References.” It uses <code>&amp;String</code> first; our lesson uses the more flexible
+      <code>&amp;str</code> explained in
+      <a href="https://doc.rust-lang.org/book/ch04-03-slices.html#string-slices-as-parameters">String Slices as Parameters</a>.
+      Keep the <a href="../reference/rust-first-steps.html#borrowing">borrowing reference</a> for later review.</p>
+  </footer>
+</main>
+</body>
+</html>
