@@ -8,8 +8,10 @@ The learner prefers tutorial reading from *The Rust Programming Language*. Use i
 
 When teaching formatting, distinguish captured variable names from expressions passed as macro arguments. Show `println!` with an expression argument before relying on the learner to infer it from `{name}` capture; arbitrary method calls cannot go inside the placeholder.
 
-## Page appearance
+## Course pages
 Use a dark theme for all lessons and reference pages. The learner dislikes bright white pages. Reuse `assets/course.css` so existing pages and future lessons share the dark screen palette; keep the light print stylesheet.
+
+Use `index.html` as the course entry point. Keep its lesson list, reference links, progress, and roadmap current as the course grows; distinguish available lessons from planned topics using the learning records. Every lesson and reference page should link back to the course home, and README should direct readers there.
 
 ## Lesson exercises
 Every lesson must include one or two exercises the learner implements from scratch. This is an explicit learner requirement. Provide a concrete goal, input assumptions, expected behavior or output, relevant edge cases, and a check/run/review loop. Let the learner choose signatures and write the implementation. Keep syntax reminders optional and withhold worked solutions until the learner attempts the exercise or asks for one. For inputs containing delimiters or escapes, show actual contents separately from their Rust literal representation; include a case that distinguishes removing one delimiter from trimming repeated matches. Editing supplied examples and predicting output can supplement this practice but do not replace it. Preserve the learner's exercise code when updating lessons. Keep all exercise implementations under the ignored `/exercises/` directory, including future Cargo packages. Untrack previously committed exercise files with `git rm --cached`; preserve their local contents and do not force-add them.

@@ -4,13 +4,7 @@ A personal Rust course for an experienced C programmer, with lessons, independen
 
 ## Start here
 
-Open the HTML lessons in a browser from your local checkout:
-
-1. [Follow a string through a call](lessons/0001-follow-a-string-through-a-call.html)
-2. [Borrow a string for a call](lessons/0002-borrow-a-string-for-a-call.html)
-3. [Format text and numbers](lessons/0003-format-text-and-numbers.html)
-
-Keep the [first-steps reference](reference/rust-first-steps.html) and [formatting reference](reference/formatting.html) handy. Every lesson includes exercises to implement from scratch.
+Open the [course home](index.html) in your browser for the lessons, quick references, and roadmap. Every lesson includes one or two exercises to implement from scratch.
 
 ## Run the exercises
 

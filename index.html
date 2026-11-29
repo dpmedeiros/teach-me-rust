@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teach Me Rust · Course home</title>
+  <link rel="stylesheet" href="assets/course.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Course navigation">
+    <a href="#lessons">Lessons</a>
+    <a href="#references">References</a>
+    <a href="#roadmap">Course roadmap</a>
+  </nav>
+  <header>
+    <p class="eyebrow">Rust for a C programmer</p>
+    <h1>Teach Me Rust</h1>
+    <p class="lede">Build fluency in Rust and Cargo through short lessons and programs you write yourself.</p>
+    <p class="note">Current progress: both exercises in
+      <a href="lessons/0003-format-text-and-numbers.html">lesson 3</a> and their ownership explanations are complete.</p>
+  </header>
+
+  <section aria-labelledby="lessons">
+    <h2 id="lessons">Available lessons</h2>
+    <ol>
+      <li>
+        <p><a href="lessons/0001-follow-a-string-through-a-call.html">Follow a String through a call</a><br>
+          Track ownership and cleanup, then use Cargo to check what happens after a move.</p>
+      </li>
+      <li>
+        <p><a href="lessons/0002-borrow-a-string-for-a-call.html">Borrow a string for a call</a><br>
+          Keep ownership with the caller while helpers borrow text and return borrowed views.</p>
+      </li>
+      <li>
+        <p><a href="lessons/0003-format-text-and-numbers.html">Format text and numbers</a><br>
+          Print an aligned report and return a formatted String that owns its text.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="references">
+    <h2 id="references">References</h2>
+    <dl>
+      <dt><a href="reference/rust-first-steps.html">Rust first steps</a></dt>
+      <dd>Cargo commands, basic syntax, ownership and borrowing terms, string and byte types.</dd>
+      <dt><a href="reference/formatting.html">Formatting</a></dt>
+      <dd>Placeholders, alignment, precision, output macros, and formatting for debugging.</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="roadmap">
+    <h2 id="roadmap">Course roadmap</h2>
+    <p>The next planned lesson is mutable borrowing with <code>&amp;mut</code>, followed by a dedicated
+      lesson on lifetimes.</p>
+    <p>Later planned topics:</p>
+    <ul>
+      <li>Expressions, control flow, structs, enums, pattern matching, and error handling in small programs.</li>
+      <li>Modules, dependencies, documentation, formatting tools, and tests through Cargo.</li>
+      <li>Traits, generics, collections, and iterators, with later practice on closures and the
+        <code>Fn</code> traits, attributes, and operator overloading.</li>
+      <li>Raw pointers, <code>unsafe</code> Rust, and C interoperability after references, lifetimes,
+        and slices are familiar.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Each lesson includes one or two exercises to implement from scratch. Keep your implementations
+      under <code>exercises/</code>; those files stay local and are excluded from Git.</p>
+    <p>Ask in chat when an explanation or compiler message needs more detail, and send your exercise
+      for review when it is ready.</p>
+  </footer>
+</main>
+</body>
+</html>
