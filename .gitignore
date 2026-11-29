@@ -1,1 +1,4 @@
 **/target/
+
+# Exercise implementations stay local.
+/exercises/

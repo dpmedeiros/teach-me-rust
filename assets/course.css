@@ -1,11 +1,11 @@
 :root {
-  color-scheme: light;
-  --paper: #faf8f2;
-  --ink: #252b2a;
-  --muted: #58625f;
-  --accent: #185b54;
-  --line: #d8ded7;
-  --panel: #eef2eb;
+  color-scheme: dark;
+  --paper: #14191f;
+  --ink: #e3e8ed;
+  --muted: #adb7c2;
+  --accent: #7dd3c7;
+  --line: #3c4855;
+  --panel: #1e2730;
 }
 
 * { box-sizing: border-box; }
@@ -41,6 +41,7 @@ code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; fo
 pre { background: var(--panel); border-left: 3px solid var(--accent); padding: 1.15rem 1.3rem; overflow-x: auto; line-height: 1.55; }
 pre code { font-size: .88rem; }
 p code, td code, dd code, li code { overflow-wrap: anywhere; }
+td code { white-space: pre-wrap; }
 
 .exercise { border: 1px solid var(--line); border-radius: .4rem; padding: .4rem 1.25rem 1rem; margin: 1.5rem 0; }
 .exercise h2 { margin-top: 1rem; }
@@ -65,7 +66,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line
 }
 
 @media print {
-  :root { --paper: #fff; --ink: #000; --muted: #333; --accent: #174c45; --line: #aaa; --panel: #f4f4f4; }
+  :root { color-scheme: light; --paper: #fff; --ink: #000; --muted: #333; --accent: #174c45; --line: #aaa; --panel: #f4f4f4; }
   @page { margin: 17mm; }
   body { font-size: 10.5pt; line-height: 1.4; }
   main { max-width: none; padding: 0; }

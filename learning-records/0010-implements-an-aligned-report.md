@@ -1,0 +1,3 @@
+# Implements an aligned report
+
+The learner implemented `print_row` with a borrowed `&str` filename and a separate `usize` byte count, using captured arguments with left and right alignment. On 2026-11-26, `cargo check` and `cargo run` passed without warnings, and all five output lines matched the exercise exactly, including empty input, values exceeding the field widths, and reuse of the caller-owned String. The learner correctly explained that the caller retains ownership while the helper borrows the text, and that width specifiers set minimum widths, so longer values expand the fields; exercise 1 is complete.

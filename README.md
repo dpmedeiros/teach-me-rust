@@ -8,12 +8,13 @@ Open the HTML lessons in a browser from your local checkout:
 
 1. [Follow a string through a call](lessons/0001-follow-a-string-through-a-call.html)
 2. [Borrow a string for a call](lessons/0002-borrow-a-string-for-a-call.html)
+3. [Format text and numbers](lessons/0003-format-text-and-numbers.html)
 
-Keep the [first-steps reference](reference/rust-first-steps.html) handy. Every lesson includes exercises to implement from scratch.
+Keep the [first-steps reference](reference/rust-first-steps.html) and [formatting reference](reference/formatting.html) handy. Every lesson includes exercises to implement from scratch.
 
 ## Run the exercises
 
-Each directory under `exercises/` is a separate Cargo package. From the repository root:
+Exercise implementations are local files under `exercises/`, which Git ignores. They are not included in a fresh clone; create the packages as you work through the lessons. Each exercise is a Cargo package. To run packages already present locally, use these commands from the repository root:
 
 ```sh
 cargo run --manifest-path exercises/text-report/Cargo.toml
@@ -23,7 +24,7 @@ cargo run --manifest-path exercises/borrowing/Cargo.toml --example guard_in_call
 cargo run --manifest-path exercises/borrowing/Cargo.toml --example returned_borrow
 ```
 
-The saved `ownership` exercise deliberately produces compiler error **E0382**, demonstrating use after an ownership move. Lesson 1 explains the experiment and how to restore its compiling form. Exercise source files preserve the learner's work.
+The saved `ownership` exercise deliberately produces compiler error **E0382**, demonstrating use after an ownership move. Lesson 1 explains the experiment and how to restore its compiling form. Keep exercise source files locally when changing the course materials.
 
 ## Course records
 

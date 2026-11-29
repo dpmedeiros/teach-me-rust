@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03 · Format text and numbers</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Course navigation">
+    <a href="0002-borrow-a-string-for-a-call.html">Previous: borrowing</a>
+    <a href="../reference/formatting.html">Formatting reference</a>
+    <a href="#exercise-report">Exercises</a>
+  </nav>
+  <header>
+    <p class="eyebrow">Rust for a C programmer · Lesson 03</p>
+    <h1>Format text and numbers</h1>
+    <p class="lede">Print a readable report, then build a formatted String that your caller can keep.</p>
+    <p class="note">About 10 minutes of reading, then 20 minutes of practice.</p>
+  </header>
+
+  <details id="recall">
+    <summary>Before reading: recall your borrowed return</summary>
+    <p>Your <code>unquote(&amp;report)</code> helper returned an <code>&amp;str</code>.
+      Did that view own the text? What had to stay alive while you used it?
+      Answer from memory, then compare with
+      <a href="0002-borrow-a-string-for-a-call.html#returned-borrows">the earlier explanation</a>.</p>
+  </details>
+
+  <h2 id="arguments">Put expressions after the format string</h2>
+  <p>A <strong>format string</strong> combines literal text with placeholders for values.
+    Each <code>{}</code> takes the next positional argument after the string:</p>
+  <pre><code>let name = "probe";
+println!("{}: {} bytes", name, name.len());</code></pre>
+  <p>This prints <code>probe: 5 bytes</code>. You can also capture a variable by name,
+    or name an argument supplied to the macro:</p>
+  <pre><code>println!("{name}: {} bytes", name.len());
+println!("{name}: {len} bytes", len = name.len());</code></pre>
+  <p>Both print the same line. Here <code>len =</code> names a formatting argument;
+    it does not declare a local variable. A placeholder can name a variable, but
+    <code>{name.len()}</code> is invalid: the method call belongs after the format string.
+    <a href="https://doc.rust-lang.org/book/ch02-00-guessing-game-tutorial.html#printing-values-with-println-placeholders">The Rust Book: printing variables and expressions</a>.</p>
+  <p>Use numbered positions to reorder or repeat arguments. Counting starts at zero:</p>
+  <pre><code>println!("{1}, then {0}, then {1}", "read", "open");
+// open, then read, then open</code></pre>
+  <p>Like a C <code>printf</code> call, the template determines how values appear.
+    Rust's formatting macros check the literal template and the arguments' types during compilation.
+    Plain <code>{}</code> works for both a string and an integer; you don't supply <code>%s</code>
+    or <code>%u</code> to identify their types.
+    <a href="https://doc.rust-lang.org/rust-by-example/hello/print.html">Rust By Example: formatted print</a>.</p>
+
+  <h2 id="layout">Set width, alignment, and precision</h2>
+  <p>The colon inside a placeholder starts its formatting options. These examples use an
+    ASCII sensor name so one character occupies one column:</p>
+  <pre><code>let sensor = "probe";
+let count = 7;
+let reading = 3.5;
+
+println!("|{sensor:&lt;10}|{count:&gt;6}|");
+println!("reading={reading:.2}, count={count:04}");</code></pre>
+  <p>Output:</p>
+  <pre><code>|probe     |     7|
+reading=3.50, count=0007</code></pre>
+  <table>
+    <thead><tr><th scope="col">Options</th><th scope="col">Meaning in this example</th></tr></thead>
+    <tbody>
+      <tr><td><code>:&lt;10</code></td><td>Left-align the name in a field at least 10 characters wide.</td></tr>
+      <tr><td><code>:&gt;6</code></td><td>Right-align the count in a field at least 6 characters wide.</td></tr>
+      <tr><td><code>:.2</code></td><td>Show the floating-point reading with two digits after the decimal point.</td></tr>
+      <tr><td><code>:04</code></td><td>Pad the integer with leading zeroes to at least four characters.</td></tr>
+    </tbody>
+  </table>
+  <p>Width is a minimum: a longer value expands the field. It does not get truncated.
+    Precision controls how the floating-point value is displayed; it does not change the stored value.
+    <a href="https://doc.rust-lang.org/rust-by-example/hello/print.html">Worked formatting examples</a> ·
+    <a href="https://doc.rust-lang.org/std/fmt/index.html#precision">Optional lookup: precision</a>.</p>
+
+  <h2 id="owned-output">Choose where the text goes</h2>
+  <table>
+    <thead><tr><th scope="col">Macro</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      <tr><td><code>println!(…)</code></td><td>Write to standard output and append a newline.</td></tr>
+      <tr><td><code>eprintln!(…)</code></td><td>Write to standard error and append a newline.</td></tr>
+      <tr><td><code>format!(…)</code></td><td>Return an owned String containing the formatted text, with no added newline.</td></tr>
+    </tbody>
+  </table>
+  <p>All three use the same placeholder syntax.
+    <a href="https://doc.rust-lang.org/rust-by-example/hello/print.html">Rust By Example: output macros</a>.</p>
+  <p>This helper borrows its input and creates a separate owned result:</p>
+  <pre><code>fn greeting(name: &amp;str) -&gt; String {
+    format!("Hello, {name}!")
+}
+
+fn main() {
+    let name = String::from("Ada");
+    let message = greeting(&amp;name);
+    println!("original: {name}");
+    drop(name);
+    println!("{message}");
+}</code></pre>
+  <p>The final expression in <code>greeting</code> has no semicolon, so its String becomes the
+    return value. Ownership passes to <code>message</code>; the result remains usable after
+    <code>name</code> is dropped. The input borrow is needed only during this call.
+    <a href="https://doc.rust-lang.org/book/ch03-03-how-functions-work.html#functions-with-return-values">The Rust Book: return expressions</a> ·
+    <a href="https://doc.rust-lang.org/book/ch08-02-strings.html#concatenating-with--or-format">Building Strings with format!</a>.</p>
+  <p>Formatting an existing String variable, as in <code>println!("{name}")</code>, borrows it.
+    An expression supplied as an argument can still perform a move of its own. Track what that
+    expression does, just as you would anywhere else.
+    <a href="https://doc.rust-lang.org/book/ch05-02-example-structs.html#adding-functionality-with-derived-traits">The Rust Book: printing and ownership</a>.</p>
+
+  <details id="compiler-checks">
+    <summary>Optional: make Cargo reject a format string</summary>
+    <p>Inside a working <code>main</code>, try each invalid line separately and run
+      <code>cargo check</code>. Remove it again before continuing.</p>
+    <pre><code>let name = "probe";
+println!("{name.len()}"); // Invalid: method call inside a placeholder.
+println!("{} {}", name); // Invalid: the second placeholder has no argument.</code></pre>
+    <p>Read the diagnostic's marked location and explanation. Both mistakes are caught before
+      the program runs. See the
+      <a href="../reference/formatting.html#checks">reference</a> for another type-checking example.</p>
+  </details>
+
+  <section class="exercise" id="exercise-report" aria-labelledby="report-title">
+    <h2 id="report-title">Exercise 1: print an aligned report</h2>
+    <p>Create a fresh Cargo package and replace its generated program with your own implementation:</p>
+    <pre><code>cd "/home/dmedeiros/Documents/ChatGPT/Teach Me Rust"
+cargo new --bin --vcs none exercises/aligned-report</code></pre>
+    <p>Write a helper called <code>print_row</code> that borrows a filename and receives a byte count
+      of type <code>usize</code>. Choose the function signature yourself.
+      It prints one row with a filename field at least 12 characters wide, left-aligned,
+      and a count field at least 6 characters wide, right-aligned. Use spaces for padding.
+      Put <code>|</code> around and between the fields, with one literal space on each side of each field.</p>
+    <p>In <code>main</code>, create an owned String containing <code>notes.md</code>.
+      Call your helper for the four cases below, then print that original String again.
+      Use formatting options to pad the fields; all filenames in this exercise are ASCII.
+      You can write four calls directly, without a loop.</p>
+    <table>
+      <thead><tr><th scope="col">Filename</th><th scope="col">Byte count to pass</th></tr></thead>
+      <tbody>
+        <tr><td><code>notes.md</code></td><td><code>8</code></td></tr>
+        <tr><td><code>README</code></td><td><code>6</code></td></tr>
+        <tr><td>Empty string</td><td><code>0</code></td></tr>
+        <tr><td><code>archive.tar.gz</code></td><td><code>1234567</code></td></tr>
+      </tbody>
+    </table>
+    <p>Expected standard output, including spaces:</p>
+    <pre><code>| notes.md     |      8 |
+| README       |      6 |
+|              |      0 |
+| archive.tar.gz | 1234567 |
+still owned: notes.md</code></pre>
+    <p>The last row deliberately exceeds both minimum widths. The byte counts are supplied data;
+      they describe file sizes, not the lengths of the filenames.</p>
+    <pre><code>cargo check --manifest-path exercises/aligned-report/Cargo.toml
+cargo run --manifest-path exercises/aligned-report/Cargo.toml</code></pre>
+    <p>For review: explain why the final print of the original String still works, and why
+      the last row's separators don't line up with the rows above it.</p>
+  </section>
+
+  <section class="exercise" id="exercise-label" aria-labelledby="label-title">
+    <h2 id="label-title">Exercise 2: return a formatted label</h2>
+    <pre><code>cd "/home/dmedeiros/Documents/ChatGPT/Teach Me Rust"
+cargo new --bin --vcs none exercises/formatted-label</code></pre>
+    <p>Write a helper named <code>make_label</code> that borrows text and takes a job ID of type
+      <code>u32</code>. It returns an owned String and does no printing. Choose the signature and
+      use <code>format!</code> to produce the result.</p>
+    <p>The label contains the job ID padded with leading zeroes to a minimum width of four,
+      the supplied text, and the text's UTF-8 byte length. Keep the spelling and punctuation shown
+      below, with no newline in the returned String. Text may be empty or contain Unicode.</p>
+    <table>
+      <thead><tr><th scope="col">Text and job ID</th><th scope="col">Exact returned contents</th></tr></thead>
+      <tbody>
+        <tr><td><code>notes.md</code>, <code>7</code></td><td><code>job 0007: notes.md (8 bytes)</code></td></tr>
+        <tr><td><code>café</code>, <code>42</code></td><td><code>job 0042: café (5 bytes)</code></td></tr>
+        <tr><td>Empty string, <code>0</code></td><td><code>job 0000:  (0 bytes)</code></td></tr>
+        <tr><td><code>README</code>, <code>12345</code></td><td><code>job 12345: README (6 bytes)</code></td></tr>
+      </tbody>
+    </table>
+    <p>There are two spaces between the colon and opening parenthesis in the empty-text result.
+      The words in this table are actual text contents: <code>"notes.md"</code> is the Rust literal
+      you would write for the first input.</p>
+    <p>In <code>main</code>, create a String for the first input, store the returned label, and print
+      both the label and the original text. Check the other three cases too. Then make a separate
+      experiment: drop the original String before printing its stored label, and predict whether
+      that version compiles.</p>
+    <pre><code>cargo check --manifest-path exercises/formatted-label/Cargo.toml
+cargo run --manifest-path exercises/formatted-label/Cargo.toml</code></pre>
+    <p>For review: who owns the returned text? Why can this result outlive the input String,
+      while the view from your earlier <code>unquote</code> exercise could not?</p>
+  </section>
+
+  <footer>
+    <p>Start with exercise 1 and ask for a review after your first implementation.
+      Ask in chat about any unfamiliar syntax or compiler message.</p>
+    <p class="note">Primary reading: the Rust Book's
+      <a href="https://doc.rust-lang.org/book/ch02-00-guessing-game-tutorial.html#printing-values-with-println-placeholders">“Printing Values with println! Placeholders”</a>.
+      For more worked examples, read
+      <a href="https://doc.rust-lang.org/rust-by-example/hello/print.html">Rust By Example: formatted print</a>.
+      Keep the <a href="../reference/formatting.html">formatting reference</a> open while practicing.</p>
+  </footer>
+</main>
+</body>
+</html>

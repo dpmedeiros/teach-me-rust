@@ -1,0 +1,3 @@
+# Implements a formatted label
+
+The learner implemented `make_label(text: &str, job_id: u32) -> String` with correct padding and UTF-8 byte counts; on 2026-11-29, the final program passed Cargo check/run without warnings and matched all six expected output lines. The learner correctly explained that ownership of the returned String moves to the caller, whereas `unquote` returns a view of bytes still owned by the input String. The completed experiment borrows an owned input, stores the returned label, reuses the original, then drops the original and prints the saved label again; exercise 2 and lesson 03 are complete.

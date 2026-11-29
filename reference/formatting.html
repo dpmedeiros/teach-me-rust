@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rust reference · Formatting</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Course navigation">
+    <a href="../lessons/0003-format-text-and-numbers.html">Lesson 03</a>
+    <a href="rust-first-steps.html">First-steps reference</a>
+    <a href="#options">Formatting options</a>
+  </nav>
+  <header>
+    <p class="eyebrow">Rust for a C programmer · Reference</p>
+    <h1>Formatting</h1>
+    <p class="lede">Choose the arguments, their presentation, and where the resulting text goes.</p>
+  </header>
+
+  <h2 id="arguments">Arguments</h2>
+  <p>Examples below assume <code>let name = "probe";</code>.</p>
+  <table>
+    <thead><tr><th scope="col">Form</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><td>Next positional argument</td><td><code>println!("{}", name.len());</code></td></tr>
+      <tr><td>Numbered positions</td><td><code>println!("{1} {0}", "read", "open");</code></td></tr>
+      <tr><td>Capture a variable</td><td><code>println!("{name}");</code></td></tr>
+      <tr><td>Name an expression's value</td><td><code>println!("{len}", len = name.len());</code></td></tr>
+    </tbody>
+  </table>
+  <p><code>len =</code> labels this formatting argument; it doesn't introduce a local variable.
+    Write expressions after the template: <code>{name.len()}</code> is invalid.
+    <a href="https://doc.rust-lang.org/book/ch02-00-guessing-game-tutorial.html#printing-values-with-println-placeholders">The Rust Book: placeholders</a> ·
+    <a href="https://doc.rust-lang.org/std/fmt/index.html#named-parameters">Optional lookup: named parameters</a>.</p>
+
+  <h2 id="destination">Output or an owned result</h2>
+  <table>
+    <thead><tr><th scope="col">Use</th><th scope="col">Effect</th></tr></thead>
+    <tbody>
+      <tr><td><code>println!("{name}")</code></td><td>Standard output, then a newline.</td></tr>
+      <tr><td><code>eprintln!("{name}")</code></td><td>Standard error, then a newline.</td></tr>
+      <tr><td><code>format!("{name}")</code></td><td>Return a String; no newline added.</td></tr>
+    </tbody>
+  </table>
+  <p><code>print!</code> and <code>eprint!</code> omit the added newline.
+    These macros borrow values for formatting. Evaluating an argument expression can itself move
+    a value. <a href="../lessons/0003-format-text-and-numbers.html#owned-output">Ownership example</a> ·
+    <a href="https://doc.rust-lang.org/rust-by-example/hello/print.html">Rust By Example: printing macros</a>.</p>
+
+  <h2 id="options">Width and numeric presentation</h2>
+  <p>Put options after the colon. The examples use ASCII text and ordinary integers or floats.</p>
+  <table>
+    <thead><tr><th scope="col">Template and value</th><th scope="col">Formatted contents</th></tr></thead>
+    <tbody>
+      <tr><td><code>"|{:&lt;6}|", "cat"</code></td><td><code>|cat   |</code></td></tr>
+      <tr><td><code>"|{:&gt;6}|", 12</code></td><td><code>|    12|</code></td></tr>
+      <tr><td><code>"|{:^7}|", "cat"</code></td><td><code>|  cat  |</code></td></tr>
+      <tr><td><code>"{:04}", 12</code></td><td><code>0012</code></td></tr>
+      <tr><td><code>"{:.2}", 3.5</code></td><td><code>3.50</code></td></tr>
+      <tr><td><code>"|{:8.2}|", 3.5</code></td><td><code>|    3.50|</code></td></tr>
+    </tbody>
+  </table>
+  <p>Width is a minimum and includes the whole formatted value. Longer values expand the field.
+    Floating-point precision selects decimal places. The stored number is unchanged.
+    Alignment here uses spaces; a fill character before the alignment changes the padding:
+    <code>"{:*&gt;6}", 12</code> produces <code>****12</code>.</p>
+  <p class="note">Optional detailed lookup:
+    <a href="https://doc.rust-lang.org/std/fmt/index.html#width">width</a>,
+    <a href="https://doc.rust-lang.org/std/fmt/index.html#fillalignment">fill and alignment</a>, and
+    <a href="https://doc.rust-lang.org/std/fmt/index.html#precision">precision</a>.
+    For terminal tables with non-ASCII text, visible column width needs additional care.</p>
+
+  <h2 id="other-formats">Hex, binary, braces, and debugging</h2>
+  <table>
+    <thead><tr><th scope="col">Example</th><th scope="col">Output</th></tr></thead>
+    <tbody>
+      <tr><td><code>println!("{:x} {:X} {:#x}", 42, 42, 42);</code></td><td><code>2a 2A 0x2a</code></td></tr>
+      <tr><td><code>println!("{:b}", 10);</code></td><td><code>1010</code></td></tr>
+      <tr><td><code>println!("{{status}} = {}", 7);</code></td><td><code>{status} = 7</code></td></tr>
+      <tr><td><code>println!("{} / {:?}", "cat", "cat");</code></td><td><code>cat / "cat"</code></td></tr>
+      <tr><td><code>println!("{:?}", [1, 2, 3]);</code></td><td><code>[1, 2, 3]</code></td></tr>
+    </tbody>
+  </table>
+  <p><code>{{</code> and <code>}}</code> print literal braces.
+    <code>{}</code> requests <strong>Display</strong>; <code>{:?}</code> requests <strong>Debug</strong>.
+    These are traits: named capabilities a type can implement. Display is for ordinary presentation;
+    Debug is for inspecting values, often including quotes or structural punctuation.
+    <code>{:#?}</code> requests a more spread-out Debug layout. We'll implement these traits later.</p>
+  <p class="note"><a href="https://doc.rust-lang.org/book/ch05-02-example-structs.html#adding-functionality-with-derived-traits">The Rust Book: Debug formatting</a> ·
+    <a href="https://doc.rust-lang.org/rust-by-example/hello/print.html">Rust By Example: number bases</a> ·
+    <a href="https://doc.rust-lang.org/std/fmt/index.html#escaping">Optional lookup: escaping braces</a>.</p>
+
+  <h2 id="checks">Compiler checks</h2>
+  <p>The usual template is a string literal. Rust checks its placeholders and whether each argument
+    supports the requested formatting. These lines are deliberately invalid:</p>
+  <pre><code>println!("{} {}", 7);       // Missing argument.
+println!("{:x}", "cat");    // Text has no hexadecimal formatting implementation.
+println!("{name.len()}");   // A method call is not a placeholder name.</code></pre>
+  <p>Try one at a time with <code>cargo check</code>, then remove it.
+    A String containing <code>"{}"</code> cannot replace the literal template in these calls.
+    <a href="https://doc.rust-lang.org/rust-by-example/hello/print.html">Formatting checks in Rust By Example</a>.</p>
+
+  <footer>
+    <p><a href="../lessons/0003-format-text-and-numbers.html#exercise-report">Practice: aligned report</a> ·
+      <a href="../lessons/0003-format-text-and-numbers.html#exercise-label">Practice: owned label</a>.</p>
+  </footer>
+</main>
+</body>
+</html>
