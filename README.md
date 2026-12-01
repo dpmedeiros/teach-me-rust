@@ -25,6 +25,16 @@ The saved `ownership` exercise deliberately produces compiler error **E0382**, d
 - [MISSION.md](MISSION.md): learning goals and constraints.
 - [NOTES.md](NOTES.md): curriculum, teaching preferences, and current progress.
 - [RESOURCES.md](RESOURCES.md): primary readings, led by *The Rust Programming Language*.
-- [learning-records/](learning-records/): demonstrated understanding and follow-up checks.
+- `learning-records/` holds local notes on demonstrated understanding and follow-up checks.
 
 Cargo build output is excluded from version control through `.gitignore`.
+
+## Add a lesson
+
+Open your local clone in Codex with the Matt Pocock Skills plugin enabled. Type `$` in the chat composer and select `mattpocock-skills:teach`. [Install the plugin](https://github.com/mattpocock/skills#1-get-the-skills) · [Read the teach skill](https://github.com/mattpocock/skills/blob/main/skills/productivity/teach/SKILL.md)
+
+> Continue the Rust course with one short lesson that builds on what I can already do. Give me an exercise to implement from scratch and show me how to check it with Cargo.
+
+Ask the agent to read `MISSION.md` for the course goals and pick a primary reading from `RESOURCES.md`. Have it follow the existing lessons, reuse `assets/course.css`, and save the next numbered HTML lesson under `lessons/`. Link the new lesson from `index.html` and open the link in your browser.
+
+Your progress stays local in `learning-records/`. In a fresh clone, tell the agent what you've already practiced so it can choose where to start.
