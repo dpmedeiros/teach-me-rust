@@ -96,6 +96,21 @@
     <a href="https://doc.rust-lang.org/book/ch04-03-slices.html#string-slices-as-parameters">String slices as parameters</a> ·
     <a href="../lessons/0002-borrow-a-string-for-a-call.html">Practice in lesson 02</a>.</p>
 
+  <h3 id="mutable-borrowing">Borrow a value for writing</h3>
+  <dl>
+    <dt><code>let mut value = …;</code></dt>
+    <dd>Make the local variable writable.</dd>
+    <dt><code>&amp;mut value</code></dt>
+    <dd>Create a mutable reference to the value. The owner grants exclusive access while the borrow is active.</dd>
+    <dt><code>value: &amp;mut T</code></dt>
+    <dd>Accept a mutable reference as a parameter. The caller keeps ownership. Use <code>*value</code>
+      to access the value through the reference, as in <code>*value += 1</code> for a counter.</dd>
+  </dl>
+  <p>Before you borrow a value mutably from its owner, finish using earlier references into it. In a
+    straight-line example, a borrow can end after the reference’s last use, before the local scope ends.
+    <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html#mutable-references">The Rust Book on mutable references</a> ·
+    <a href="../lessons/0004-mutate-a-value-through-a-borrow.html">Practice in Lesson 4</a>.</p>
+
   <h2 id="byte-types">Raw bytes and text</h2>
   <table>
     <thead><tr><th scope="col">Purpose</th><th scope="col">Bytes</th><th scope="col">UTF-8 text</th></tr></thead>

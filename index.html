@@ -17,8 +17,8 @@
     <p class="eyebrow">Rust for a C programmer</p>
     <h1>Teach Me Rust</h1>
     <p class="lede">Build fluency in Rust and Cargo through short lessons and programs you write yourself.</p>
-    <p class="note">Current progress: both exercises in
-      <a href="lessons/0003-format-text-and-numbers.html">lesson 3</a> and their ownership explanations are complete.</p>
+    <p class="note">Lesson 3 is complete. Continue with
+      <a href="lessons/0004-mutate-a-value-through-a-borrow.html">Lesson 4 on mutable borrowing</a>.</p>
   </header>
 
   <section aria-labelledby="lessons">
@@ -36,6 +36,10 @@
         <p><a href="lessons/0003-format-text-and-numbers.html">Format text and numbers</a><br>
           Print an aligned report and return a formatted String that owns its text.</p>
       </li>
+      <li>
+        <p><a href="lessons/0004-mutate-a-value-through-a-borrow.html">Mutate a value through a borrow</a><br>
+          Update a caller-owned value with <code>&amp;mut</code> and see when a shared view blocks the write.</p>
+      </li>
     </ol>
   </section>
 
@@ -51,9 +55,7 @@
 
   <section aria-labelledby="roadmap">
     <h2 id="roadmap">Course roadmap</h2>
-    <p>The next planned lesson is mutable borrowing with <code>&amp;mut</code>, followed by a dedicated
-      lesson on lifetimes.</p>
-    <p>Later planned topics:</p>
+    <p>A dedicated lesson on lifetimes follows mutable borrowing.</p>
     <ul>
       <li>Expressions, control flow, structs, enums, pattern matching, and error handling in small programs.</li>
       <li>Modules, dependencies, documentation, formatting tools, and tests through Cargo.</li>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04 · Mutate a value through a borrow</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Course navigation">
+    <a href="../index.html">Course home</a>
+    <a href="0003-format-text-and-numbers.html">Previous lesson</a>
+    <a href="../reference/rust-first-steps.html#mutable-borrowing">Mutable borrowing reference</a>
+    <a href="#exercise">Exercise</a>
+  </nav>
+  <header>
+    <p class="eyebrow">Rust for a C programmer · Lesson 04</p>
+    <h1>Mutate a value through a borrow</h1>
+    <p class="lede">Let a function change a caller-owned value in place with <code>&amp;mut</code>.</p>
+  </header>
+
+  <details id="recall">
+    <summary>Recall your formatted label</summary>
+    <p>You dropped the input String and then printed the label returned by <code>make_label</code>.
+      Why did that work? How would it differ if the result were an <code>&amp;str</code> into the original text?</p>
+    <p>Check your reasoning against <a href="0003-format-text-and-numbers.html#owned-output">the example from Lesson 3</a>.</p>
+  </details>
+
+  <section aria-labelledby="mutate">
+    <h2 id="mutate">Give a function permission to write</h2>
+    <p>To update a caller’s counter, create a <strong>mutable reference</strong> with <code>&amp;mut</code>.
+      This borrows the value for reading and writing. It’s an <strong>exclusive borrow</strong>
+      because access to that value must go through the borrow while it’s active.
+      <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html#mutable-references">The Rust Book on mutable references</a>.</p>
+    <pre><code>fn bump(value: &amp;mut u32) {
+    *value += 1;
+}
+
+fn main() {
+    let mut count = 4;
+    bump(&amp;mut count);
+    println!("{count}"); // 5
+}</code></pre>
+    <p><code>let mut count</code> makes the caller’s variable writable. <code>&amp;mut count</code> borrows its
+      value, and the parameter type <code>&amp;mut u32</code> tells you what kind of access <code>bump</code>
+      needs. As with a pointer parameter in C, <code>*value</code> follows the reference to the caller’s
+      value. This is called <strong>dereferencing</strong>.
+      <a href="https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html">The Rust Book on mutable variables</a>.</p>
+    <p>The parameter name <code>value</code> stays bound to the same reference. The assignment changes
+      the number reached through it. <code>main</code> still owns <code>count</code> and uses it again after the call.</p>
+  </section>
+
+  <section aria-labelledby="overlap">
+    <h2 id="overlap">Use the shared view before you write</h2>
+    <p>Several shared borrows of the same value can overlap. To borrow that value mutably from its owner,
+      finish using any earlier references into it first.
+      <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html#mutable-references">The Rust Book on overlapping borrows</a>.</p>
+    <pre><code>fn main() {
+    let mut title = String::from("Status");
+    let view = title.as_str();
+
+    println!("before: {view}");
+    title.push_str(" report");
+    println!("after: {title}");
+}</code></pre>
+    <p id="mutability-and-borrowing"><code>let mut title</code> makes the variable writable and allows
+      a mutable borrow. When you call <code>title.push_str(" report")</code>, Rust supplies
+      <code>&amp;mut title</code> so the method can append to the String.</p>
+    <p>Remove <code>mut</code> from the declaration and run <code>cargo check</code>. <code>as_str()</code>
+      can still read the String. Rust reports <code>E0596</code> at <code>push_str</code> because the append
+      needs a mutable borrow of <code>title</code>. Put <code>mut</code> back before continuing.
+      <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html#mutable-references">The Rust Book on mutable references</a>.</p>
+
+    <h3 id="method-borrows">Read the method’s <code>self</code> parameter</h3>
+    <p>The <strong>receiver</strong> is the value before the dot. In both calls above, it’s <code>title</code>.
+      Rust uses the method’s <code>self</code> parameter to decide how to pass the receiver.
+      <code>as_str(&amp;self) -&gt; &amp;str</code> takes a shared borrow and returns a view of the text.
+      <code>push_str(&amp;mut self, string: &amp;str)</code> takes a mutable borrow and receives the text to append
+      as a separate argument.
+      <a href="https://doc.rust-lang.org/std/string/struct.String.html#method.as_str">String::as_str</a> ·
+      <a href="https://doc.rust-lang.org/std/string/struct.String.html#method.push_str">String::push_str</a>.</p>
+    <p>Dot notation is <strong>syntactic sugar</strong> here. Rust automatically borrows <code>title</code>
+      as <code>&amp;title</code> or <code>&amp;mut title</code> to match the method’s first parameter.
+      Below are the same calls with the borrows written out.
+      <a href="https://doc.rust-lang.org/reference/expressions/method-call-expr.html">The Rust Reference on method calls</a>.</p>
+    <pre><code>let view = String::as_str(&amp;title);
+println!("before: {view}");
+String::push_str(&amp;mut title, " report");</code></pre>
+    <p>In <code>main</code>, predict what <code>cargo check</code> will say if you move the <code>before</code>
+      print below <code>push_str</code>, then try both orders.</p>
+    <details>
+      <summary>Check your prediction</summary>
+      <p>The displayed order compiles. The shared borrow ends after the first print, its last use in
+        this example. Moving that print below <code>push_str</code> requires the view to stay valid across
+        the write. The compiler reports <code>E0502</code> and points to the shared borrow, the attempted
+        mutable borrow, and the later use of the view. It marks the dot call to <code>push_str</code>
+        as the attempted mutable borrow because that’s where Rust supplies <code>&amp;mut title</code>.</p>
+      <p>Growing a String can move its bytes to a new allocation. A view into the old allocation would
+        then point to invalid memory. The compiler enforces exclusive access even for an append that
+        fits the existing allocation.
+        <a href="https://doc.rust-lang.org/book/ch04-03-slices.html#string-slices">The Rust Book on string slices and mutation</a>.</p>
+    </details>
+  </section>
+
+  <section class="exercise" id="exercise" aria-labelledby="exercise-title">
+    <h2 id="exercise-title">Exercise · Append a reading to a log</h2>
+    <p>Create a Cargo package from the course directory and write your implementation in its
+      <code>src/main.rs</code>.</p>
+    <pre><code>cd "/home/dmedeiros/Documents/ChatGPT/Teach Me Rust"
+cargo new --bin --vcs none exercises/reading-log</code></pre>
+    <p>Write a helper named <code>append_reading</code>. It borrows a caller-owned String for writing,
+      borrows a sensor name for reading, and takes a <code>u32</code> reading. Choose the signature.</p>
+    <p>Sensor names are nonempty UTF-8 text without line breaks.
+      Each call appends the sensor name, a colon and space, the decimal reading, and a newline.
+      Preserve the existing log contents. The helper’s only effect is updating the log in place.</p>
+    <p>In <code>main</code>, start with an empty log. Pass a borrow of an owned <code>café</code> String with
+      the reading <code>7</code>. Call the helper again on the same log with the literal <code>"probe"</code>
+      and the reading <code>0</code>. Print the accumulated log and then the original owned sensor name.</p>
+    <p>Expected output</p>
+    <pre><code>café: 7
+probe: 0
+sensor: café</code></pre>
+    <details>
+      <summary>Syntax reminders</summary>
+      <p>Use <code>String::new()</code> for an empty log. <code>format!</code> builds an owned String that
+        <code>push_str</code> can borrow as text. Write a newline in a Rust string literal as
+        <code>\n</code>. Use <code>print!</code> to print text that already ends with a newline.
+        <a href="../reference/formatting.html">Formatting reference</a>.</p>
+    </details>
+    <pre><code>cargo check --manifest-path exercises/reading-log/Cargo.toml
+cargo run --manifest-path exercises/reading-log/Cargo.toml</code></pre>
+    <p>In your review, explain who owns the log while the helper writes to it and why the second call
+      can borrow the same String mutably again.</p>
+  </section>
+
+  <footer>
+    <p>Read <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html#mutable-references">“Mutable References” in the Rust Book</a>.
+      Ask in chat about any compiler message or send your implementation for review.</p>
+  </footer>
+</main>
+</body>
+</html>
