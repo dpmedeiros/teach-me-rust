@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "scratch",
+    "exercises/*",
+]
+resolver = "3"

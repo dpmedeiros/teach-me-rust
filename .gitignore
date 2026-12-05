@@ -4,3 +4,5 @@
 /exercises/
 
 /learning-records/
+/scratch/
+*.code-workspace
