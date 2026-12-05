@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05 · Connect a borrowed return to its inputs</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Course navigation">
+    <a href="../index.html">Course home</a>
+    <a href="0004-mutate-a-value-through-a-borrow.html">Previous lesson</a>
+    <a href="../reference/lifetimes.html">Lifetime reference</a>
+    <a href="#exercise">Exercises</a>
+  </nav>
+  <header>
+    <p class="eyebrow">Rust for a C programmer · Lesson 05</p>
+    <h1>Connect a borrowed return to its inputs</h1>
+    <p class="lede">Use lifetime annotations to state how long a returned reference may be used in relation to its inputs.</p>
+    <p class="note">Practice borrowed returns first, then apply the elision rules.</p>
+  </header>
+
+  <details id="recall">
+    <summary>Recall the borrowed return from Lesson 2</summary>
+    <p>Your <code>unquote</code> function returned an <code>&amp;str</code> into a caller-owned String.
+      The String stayed alive while you used the view. How did that differ from the owned String
+      returned by <code>make_label</code> in Lesson 3?</p>
+    <p>Compare with <a href="0002-borrow-a-string-for-a-call.html#returned-borrows">borrowed returns</a>
+      and <a href="0003-format-text-and-numbers.html#owned-output">owned formatted output</a>.</p>
+  </details>
+
+  <section aria-labelledby="meaning">
+    <h2 id="meaning">A lifetime is a reference’s validity region</h2>
+    <p>A reference is usable only while the value it points to is alive and the borrow rules allow
+      access. The part of the program where that reference remains valid is its <strong>lifetime</strong>.
+      Rust checks this as part of borrowing; lifetime annotations let a function signature describe
+      relationships between its input and output references.
+      <a href="https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html">The Rust Book on lifetime syntax</a>.</p>
+    <p>In this helper, <code>first_word</code> returns a view into the input text:</p>
+    <pre><code>fn first_word(text: &amp;str) -&gt; &amp;str {
+    match text.find(' ') {
+        Some(index) =&gt; &amp;text[..index],
+        None =&gt; text,
+    }
+}</code></pre>
+    <p>Rust uses the lifetime of the sole input reference for the omitted return lifetime.
+      The owner must stay alive while the returned view is used.</p>
+  </section>
+
+  <section aria-labelledby="annotate">
+    <h2 id="annotate">Make an unclear relationship explicit</h2>
+    <p>Suppose a function can return a view of either of two inputs. The signature below gives both
+      input references and the result the same lifetime parameter, written <code>'a</code>:</p>
+    <pre><code>fn longer&lt;'a&gt;(left: &amp;'a str, right: &amp;'a str) -&gt; &amp;'a str {
+    if left.len() &gt; right.len() {
+        left
+    } else {
+        right
+    }
+}</code></pre>
+    <p>Read this as a contract: the returned view is valid for a region in which both input borrows
+      are valid. The caller must keep the selected text alive for as long as it uses the result.
+      <code>'a</code> is a name for that relationship, not a duration the function can extend. It adds
+      no runtime value and does not keep either String alive. Lifetime parameters go in the signature;
+      Rust checks the implementation and each call against them.
+      <a href="https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html#lifetime-annotations-in-function-signatures">Function lifetime annotations</a>.</p>
+    <p>The lifetime in use at a particular call can be shorter than either input’s full lifetime. For
+      example, if one input is scoped more briefly, the returned borrow cannot be used after that scope:</p>
+    <pre><code>let long_lived = String::from("a long description");
+let result;
+{
+    let short_lived = String::from("brief");
+    result = longer(long_lived.as_str(), short_lived.as_str());
+    println!("{result}"); // valid: both inputs are alive
+}
+// println!("{result}"); // error: the shared lifetime cannot extend past short_lived</code></pre>
+    <p>Uncomment the last line in a Cargo program and run <code>cargo check</code>. Rust rejects the
+      use because <code>result</code> could refer to either input, and one input has already been dropped.
+      No lifetime annotation can make a reference to dropped data valid; return an owned <code>String</code>
+      when the result must outlive its input.</p>
+  </section>
+
+  <section class="exercise" id="exercise" aria-labelledby="exercise-title">
+    <h2 id="exercise-title">Exercise 1 · Remove one prefix from borrowed text</h2>
+    <p>Implement <code>strip_prefix_once</code> as a free function that takes borrowed text and a
+      borrowed prefix. If the text starts with the prefix, return the slice after one occurrence.
+      Otherwise, return the whole text. Both inputs can contain any UTF-8 text, including the empty
+      string. Choose a signature that returns a borrowed slice of the original text.</p>
+    <pre><code>cd "/home/dmedeiros/Documents/ChatGPT/Teach Me Rust"
+cargo new --bin --vcs none exercises/strip-prefix-once</code></pre>
+    <p>Print the result for each pair in <code>main</code>. The table shows the text itself. For the
+      first row, the Rust literals are <code>"log:log:ready"</code> and <code>"log:"</code>.</p>
+    <table>
+      <thead><tr><th scope="col">Text</th><th scope="col">Prefix</th><th scope="col">Printed result</th></tr></thead>
+      <tbody>
+        <tr><td><code>log:log:ready</code></td><td><code>log:</code></td><td><code>log:ready</code></td></tr>
+        <tr><td><code>ready</code></td><td><code>log:</code></td><td><code>ready</code></td></tr>
+        <tr><td><code>log:</code></td><td><code>log:</code></td><td>Blank line</td></tr>
+        <tr><td><code>ready</code></td><td>Empty string</td><td><code>ready</code></td></tr>
+        <tr><td><code>café/report</code></td><td><code>café/</code></td><td><code>report</code></td></tr>
+      </tbody>
+    </table>
+    <p>For the last row, create the text as an owned String outside a nested block and the prefix
+      as an owned String inside it. Call your helper inside the block and save the result in a variable
+      declared outside it. Print <code>report</code> using that result after the block ends.</p>
+    <pre><code>cargo check --manifest-path exercises/strip-prefix-once/Cargo.toml
+cargo run --manifest-path exercises/strip-prefix-once/Cargo.toml</code></pre>
+    <p>Now put the text’s String inside the block and the prefix’s String outside it. Keep the print
+      after the block. Predict what <code>cargo check</code> will report, then try it and explain how
+      your signature accounts for the two outcomes. Restore the working version for Exercise 2.</p>
+    <details>
+      <summary>Optional syntax reminder</summary>
+      <p>A named lifetime parameter looks like <code>&lt;'a&gt;</code> after the function name. A reference
+        using it looks like <code>&amp;'a str</code>. The apostrophe is part of lifetime syntax; this is
+        not a character literal.</p>
+    </details>
+  </section>
+
+  <section id="elision" aria-labelledby="elision-title">
+    <h2 id="elision-title">The three lifetime elision rules</h2>
+    <p>Lifetime elision means leaving lifetime annotations unwritten. Rust’s lifetime elision rules
+      determine the omitted lifetimes from the signature alone.
+      <a href="https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html#lifetime-elision">The Rust Book on lifetime elision</a> ·
+      <a href="../reference/lifetimes.html#elision">Quick reference</a>.</p>
+
+    <h3>1. Give each elided input reference its own lifetime</h3>
+    <p>Rust assigns separate lifetime parameters to these two input references.</p>
+    <pre><code>fn same_text(left: &amp;str, right: &amp;str) -&gt; bool
+// expanded:
+fn same_text&lt;'a, 'b&gt;(left: &amp;'a str, right: &amp;'b str) -&gt; bool</code></pre>
+
+    <h3>2. One input lifetime supplies elided output lifetimes</h3>
+    <p>When there is exactly one input lifetime, Rust uses it for every elided output reference:</p>
+    <pre><code>fn first_word(text: &amp;str) -&gt; &amp;str
+// expanded:
+fn first_word&lt;'a&gt;(text: &amp;'a str) -&gt; &amp;'a str</code></pre>
+    <p>A string literal such as <code>"ready"</code> has type <code>&amp;'static str</code>.
+      The signature of <code>response</code> still ties the result to the input lifetime.</p>
+    <pre><code>fn response(_input: &amp;str) -&gt; &amp;str {
+    "ready"
+}
+// expanded signature:
+fn response&lt;'a&gt;(_input: &amp;'a str) -&gt; &amp;'a str</code></pre>
+    <p>Rust shortens the returned reference to <code>'a</code>. To let callers use the result
+      independently of the input, write <code>&amp;'static str</code> as the return type.</p>
+    <pre><code>fn response(_input: &amp;str) -&gt; &amp;'static str {
+    "ready"
+}</code></pre>
+
+    <h3>3. In a method, the receiver supplies an elided output lifetime</h3>
+    <p>The receiver is the value before the dot in a method call. When the signature includes
+      <code>&amp;self</code> or <code>&amp;mut self</code>, Rust uses that borrow’s lifetime for elided
+      output lifetimes, even when the method takes other references.
+      <a href="0004-mutate-a-value-through-a-borrow.html#method-borrows">Review receivers in Lesson 4</a>.</p>
+    <pre><code>fn text(&amp;self, format: &amp;str) -&gt; &amp;str
+// expanded signature:
+fn text&lt;'a, 'b&gt;(&amp;'a self, format: &amp;'b str) -&gt; &amp;'a str</code></pre>
+    <p>Rule 1 gives the two input references separate lifetimes. Rule 3 chooses the receiver’s
+      lifetime for the result.</p>
+
+    <h3>Multiple inputs without a receiver need an explicit output relationship</h3>
+    <p>For a free function with two input references, rule 1 assigns different lifetimes and neither
+      output rule applies. This signature is ambiguous and needs an explicit relationship:</p>
+    <pre><code>// Not enough information for an elided output lifetime:
+fn longer(left: &amp;str, right: &amp;str) -&gt; &amp;str
+
+// Explicitly require both inputs and the result to share 'a:
+fn longer&lt;'a&gt;(left: &amp;'a str, right: &amp;'a str) -&gt; &amp;'a str</code></pre>
+  </section>
+
+  <section class="exercise" id="exercise-elision" aria-labelledby="exercise-elision-title">
+    <h2 id="exercise-elision-title">Exercise 2 · Expand the elided signatures</h2>
+    <p>In the same Cargo package, implement the helpers below. Choose their signatures and leave
+      lifetimes unwritten wherever the rules permit. In comments, write the expanded signatures.</p>
+    <ul>
+      <li><code>has_suffix</code> takes borrowed text and a borrowed suffix. Return whether the text ends with the suffix.</li>
+      <li><code>before_colon</code> takes borrowed text. Return a view of everything before the first colon, or all the text if it contains no colon.</li>
+      <li><code>static_response</code> takes borrowed text and returns the literal <code>"saved"</code>. The caller must be able to use the result after dropping the input String.</li>
+    </ul>
+    <p>Print the results for <code>"notes.md"</code> with suffix <code>".md"</code>, then for
+      <code>"status: ready"</code> and <code>"status"</code> with <code>before_colon</code>.
+      Finally, pass a borrow of a local String to <code>static_response</code>. Save the result, drop
+      the String, and print the result.</p>
+    <p>Expected output for these calls</p>
+    <pre><code>true
+status
+status
+saved</code></pre>
+    <pre><code>cargo check --manifest-path exercises/strip-prefix-once/Cargo.toml
+cargo run --manifest-path exercises/strip-prefix-once/Cargo.toml</code></pre>
+    <p>Now omit the return lifetime in <code>static_response</code>. Predict whether the print after
+      the drop still compiles, then run <code>cargo check</code>. Explain which rule determines the
+      new return lifetime and restore the working signature.</p>
+
+    <h3>Read a method signature</h3>
+    <p>Imagine a method with the signature below. In a comment, write it with its lifetimes made explicit.</p>
+    <pre><code>fn append(&amp;mut self, suffix: &amp;str) -&gt; &amp;str</code></pre>
+    <p>Suppose the caller creates the receiver outside a nested block and creates the suffix String
+      inside it. The caller saves the returned slice and tries to print it after the block ends.
+      Use your expanded signature to predict whether the print can compile.</p>
+  </section>
+
+  <footer>
+    <p>Primary reading: the Rust Book’s
+      <a href="https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html">Validating References with Lifetimes</a>.
+      For a compact review, use the <a href="../reference/lifetimes.html">lifetime reference</a>,
+      especially its <a href="../reference/lifetimes.html#elision">three elision rules</a>.</p>
+    <p>Ask in chat about your signature or any compiler message, and send your exercise for review.</p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rust reference · Lifetimes</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Course navigation">
+    <a href="../index.html">Course home</a>
+    <a href="../lessons/0005-connect-a-borrowed-return-to-its-inputs.html">Lesson 5</a>
+  </nav>
+  <header>
+    <p class="eyebrow">Rust for a C programmer · Quick reference</p>
+    <h1>Lifetimes</h1>
+    <p class="lede">Lifetime annotations describe how reference validity is related across a function signature.</p>
+  </header>
+
+  <h2>Core idea</h2>
+  <ul>
+    <li>A reference is valid only while its referent is alive and the borrow rules permit its use.</li>
+    <li>A lifetime annotation names a relationship; it neither changes a value’s lifetime nor keeps it alive.</li>
+    <li>A borrowed return cannot outlive the data it points to. Return an owned value if the caller needs independent ownership.</li>
+  </ul>
+
+  <h2 id="elision">The three elision rules</h2>
+  <p>Lifetime elision means leaving lifetime annotations unwritten. Rust’s lifetime elision rules
+    determine the omitted lifetimes from the signature alone.</p>
+  <ol>
+    <li>
+      <p>Each elided input reference gets its own lifetime:</p>
+      <pre><code>fn same_text(left: &amp;str, right: &amp;str) -&gt; bool
+// expands to:
+fn same_text&lt;'a, 'b&gt;(left: &amp;'a str, right: &amp;'b str) -&gt; bool</code></pre>
+    </li>
+    <li>
+      <p>If there is exactly one input lifetime, it is used for all elided output lifetimes:</p>
+      <pre><code>fn first_word(text: &amp;str) -&gt; &amp;str
+// expands to:
+fn first_word&lt;'a&gt;(text: &amp;'a str) -&gt; &amp;'a str</code></pre>
+    </li>
+    <li>
+      <p>In a method, an elided output lifetime is tied to <code>&amp;self</code> or <code>&amp;mut self</code>,
+        even if there are other reference inputs:</p>
+      <pre><code>fn text(&amp;self, format: &amp;str) -&gt; &amp;str
+// expands to:
+fn text&lt;'a, 'b&gt;(&amp;'a self, format: &amp;'b str) -&gt; &amp;'a str</code></pre>
+    </li>
+  </ol>
+
+  <h2>Multiple inputs without a receiver</h2>
+  <p>With multiple input lifetimes and no receiver, the output lifetime cannot be elided:</p>
+  <pre><code>// ambiguous; rejected:
+fn longer(left: &amp;str, right: &amp;str) -&gt; &amp;str
+
+// explicit relationship:
+fn longer&lt;'a&gt;(left: &amp;'a str, right: &amp;'a str) -&gt; &amp;'a str</code></pre>
+
+  <h2>A static literal and an elided output</h2>
+  <p>The function returns a string literal of type <code>&amp;'static str</code>. Rule 2 ties the
+    elided result to the input lifetime.</p>
+  <pre><code>fn response&lt;'a&gt;(_input: &amp;'a str) -&gt; &amp;'a str {
+    "ready" // the returned reference is shortened to 'a
+}</code></pre>
+  <p>To promise an output that is independent of the input, write <code>&amp;'static str</code> explicitly:</p>
+  <pre><code>fn response(_input: &amp;str) -&gt; &amp;'static str</code></pre>
+
+  <h2>Several possible input references</h2>
+  <p>When a returned reference may come from either input, connect them explicitly:</p>
+  <pre><code>fn longer&lt;'a&gt;(left: &amp;'a str, right: &amp;'a str) -&gt; &amp;'a str</code></pre>
+  <p>The caller may use the result only while both borrows remain valid. The concrete region chosen at
+    a call can be the overlap of the input scopes.</p>
+
+  <h2>Common mistake</h2>
+  <pre><code>fn bad() -&gt; &amp;str {
+    let owned = String::from("temporary");
+    owned.as_str() // invalid: owned is dropped when bad returns
+}</code></pre>
+  <p>Adding <code>'a</code> cannot repair a reference to local data that is dropped on return. Return
+    <code>String</code> to transfer ownership instead.</p>
+
+  <h2>Structs</h2>
+  <p>A struct that stores a reference must also state the relationship between its own validity and
+    that reference. This course will return to that syntax after introducing structs.</p>
+
+  <footer>
+    <p>Primary reading: <a href="https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html">The Rust Book, “Validating References with Lifetimes”</a>.
+      See the <a href="../lessons/0005-connect-a-borrowed-return-to-its-inputs.html#elision">Lesson 5 explanation</a> and its
+      <a href="../lessons/0005-connect-a-borrowed-return-to-its-inputs.html#exercise-elision">signature exercise</a>.</p>
+  </footer>
+</main>
+</body>
+</html>
