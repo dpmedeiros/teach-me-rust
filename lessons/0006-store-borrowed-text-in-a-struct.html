@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06 · Store borrowed text in a struct</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Course navigation">
+    <a href="../index.html">Course home</a>
+    <a href="0005-connect-a-borrowed-return-to-its-inputs.html">Previous lesson</a>
+    <a href="../reference/lifetimes.html#struct-fields">Lifetime reference</a>
+    <a href="#exercise">Exercise</a>
+  </nav>
+  <header>
+    <p class="eyebrow">Rust for a C programmer · Lesson 06</p>
+    <h1>Store borrowed text in a struct</h1>
+    <p class="lede">A program reading <code>mode=fast</code> can keep the key and value as two
+      slices of the same input line. A Rust <strong>struct</strong> groups values into named fields,
+      much like a C <code>struct</code>.</p>
+  </header>
+
+  <section aria-labelledby="recall">
+    <h2 id="recall">Recall the prefix exercise</h2>
+    <p>In Lesson 5, <code>strip_prefix_once</code> borrowed both a line of text and a prefix.
+      Which one had to stay alive until you printed the returned slice? Where did your function
+      signature say so?</p>
+    <details>
+      <summary>Check your reasoning</summary>
+      <p>The result pointed into the line of text. Its return type shared a lifetime parameter with
+        the text input, so you could drop the prefix before the print.
+        <a href="0005-connect-a-borrowed-return-to-its-inputs.html#exercise">Lesson 5 prefix exercise</a>.</p>
+    </details>
+  </section>
+
+  <section aria-labelledby="owned-title">
+    <h2 id="owned-title">Give a bookmark its own title</h2>
+    <p>A bookmark can keep its title even after the variable that supplied it goes out of scope.
+      In the type definition below, <code>title: String</code> gives the field its type.
+      In <code>main</code>, <code>title: book</code> gives that field a value.</p>
+    <pre id="owned-example"><code>struct Bookmark {
+    title: String,
+    page: u32,
+}
+
+fn main() {
+    let book = String::from("Rust notes");
+    let mark = Bookmark {
+        title: book,
+        page: 42,
+    };
+
+    println!("{} p. {}", mark.title, mark.page);
+}
+</code></pre>
+    <p>Moving <code>book</code> into the bookmark transfers ownership of the title to <code>mark.title</code>.
+      The dot selects a field, just as it does in C. The other field, <code>mark.page</code>, holds
+      a 32-bit unsigned integer. The program prints <code>Rust notes p. 42</code>.
+      <a href="https://doc.rust-lang.org/book/ch05-01-defining-structs.html">The Rust Book on defining and creating structs</a>.</p>
+  </section>
+
+  <section aria-labelledby="borrowed-title">
+    <h2 id="borrowed-title">Borrow the caller's title</h2>
+    <p>Suppose the caller already owns the title and wants a bookmark for each of several pages.
+      Each bookmark can store an <code>&amp;str</code> pointing into that one <code>String</code>.
+      In <code>BookmarkView&lt;'a&gt;</code>, <code>&lt;'a&gt;</code> declares a lifetime parameter.
+      Writing <code>title: &amp;'a str</code> tells Rust that the title must be valid for that lifetime.</p>
+    <pre id="borrowed-example"><code>struct BookmarkView&lt;'a&gt; {
+    title: &amp;'a str,
+    page: u32,
+}
+
+fn at_page&lt;'a&gt;(title: &amp;'a str, page: u32) -&gt; BookmarkView&lt;'a&gt; {
+    BookmarkView { title, page }
+}
+
+fn main() {
+    let book = String::from("Rust notes");
+    let mark = at_page(book.as_str(), 42);
+
+    println!("{} p. {}", mark.title, mark.page);
+    drop(book);
+}
+</code></pre>
+    <p>Read the signature of <code>at_page</code> from left to right. The input <code>title</code>
+      borrows text for <code>'a</code>. The result is a <code>BookmarkView&lt;'a&gt;</code>, so the
+      caller owns the returned struct and its title field still borrows that text.
+      <code>BookmarkView { title, page }</code> is shorthand for filling each field from the variable
+      with the same name.</p>
+    <p>The print is the last use of <code>mark.title</code>. Although <code>mark</code> is still in
+      scope on the next line, Rust accepts <code>drop(book)</code> there.
+      <a href="https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html#in-struct-definitions">The Rust Book on lifetimes in struct definitions</a>.</p>
+  </section>
+
+  <section class="exercise" id="exercise" aria-labelledby="exercise-title">
+    <h2 id="exercise-title">Exercise · Borrow the key and value from a setting</h2>
+    <p>From the course directory, create a Cargo package for your implementation.</p>
+    <pre><code>cargo new --bin --vcs none exercises/borrowed-setting</code></pre>
+    <p>In <code>exercises/borrowed-setting/src/main.rs</code>, define a <code>Setting</code> struct
+      with fields named <code>key</code> and <code>value</code>. Write a function that borrows one
+      UTF-8 line and returns a <code>Setting</code> by value. Choose its name and signature.
+      Both fields must borrow slices of the caller's original line.</p>
+    <p>Every input contains at least one <code>=</code>. Split at the first one and preserve
+      everything on either side, including spaces and any further <code>=</code> signs. In
+      <code>main</code>, start each row with an owned <code>String</code>, call your function, and
+      print the fields of the result. The brackets make empty fields and spaces visible.</p>
+    <table>
+      <thead><tr><th scope="col">Input line</th><th scope="col">Rust literal</th><th scope="col">Printed fields</th></tr></thead>
+      <tbody>
+        <tr><td><code>mode=fast</code></td><td><code>"mode=fast"</code></td><td><code>[mode] [fast]</code></td></tr>
+        <tr><td><code>token==abc</code></td><td><code>"token==abc"</code></td><td><code>[token] [=abc]</code></td></tr>
+        <tr><td><code>café= au lait</code></td><td><code>"café= au lait"</code></td><td><code>[café] [ au lait]</code></td></tr>
+        <tr><td><code>empty=</code></td><td><code>"empty="</code></td><td><code>[empty] []</code></td></tr>
+        <tr><td><code>=on</code></td><td><code>"=on"</code></td><td><code>[] [on]</code></td></tr>
+      </tbody>
+    </table>
+    <details>
+      <summary>Optional hint for splitting the line</summary>
+      <p><code>split_once</code> searches for the first delimiter. When it finds one, its
+        <code>Some</code> result contains a pair of slices. With <code>=</code> guaranteed here,
+        <code>.expect("each setting contains =")</code> extracts that pair.
+        <code>let (left, right) = pair;</code> gives each part a name.
+        <a href="https://doc.rust-lang.org/std/primitive.str.html#method.split_once">Standard library example for split_once</a>.</p>
+    </details>
+    <h3>Check the output and the borrow</h3>
+    <pre><code>cargo check --manifest-path exercises/borrowed-setting/Cargo.toml
+cargo run --manifest-path exercises/borrowed-setting/Cargo.toml</code></pre>
+    <p>For one row, name the input <code>line</code>. Predict what happens if you insert
+      <code>drop(line);</code> between the call and the print that reads the returned fields.
+      Try it with <code>cargo check</code>. Find the line the compiler marks as the later use of
+      the borrow. Then move the drop just after that print and check again.</p>
+  </section>
+
+  <footer>
+    <p>Send your struct and function for review with your explanation of the two drop positions.
+      If a compiler message is unclear, bring the diagnostic and the line it points to.</p>
+  </footer>
+</main>
+</body>
+</html>

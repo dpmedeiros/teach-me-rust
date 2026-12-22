@@ -11,11 +11,12 @@
   <nav aria-label="Course navigation">
     <a href="../index.html">Course home</a>
     <a href="../lessons/0005-connect-a-borrowed-return-to-its-inputs.html">Lesson 5</a>
+    <a href="../lessons/0006-store-borrowed-text-in-a-struct.html">Lesson 6</a>
   </nav>
   <header>
     <p class="eyebrow">Rust for a C programmer · Quick reference</p>
     <h1>Lifetimes</h1>
-    <p class="lede">Lifetime annotations describe how reference validity is related across a function signature.</p>
+    <p class="lede">Read lifetime annotations in function signatures and in structs that store references.</p>
   </header>
 
   <h2>Core idea</h2>
@@ -81,9 +82,19 @@ fn longer&lt;'a&gt;(left: &amp;'a str, right: &amp;'a str) -&gt; &amp;'a str</co
   <p>Adding <code>'a</code> cannot repair a reference to local data that is dropped on return. Return
     <code>String</code> to transfer ownership instead.</p>
 
-  <h2>Structs</h2>
-  <p>A struct that stores a reference must also state the relationship between its own validity and
-    that reference. This course will return to that syntax after introducing structs.</p>
+  <h2 id="struct-fields">Text fields in a struct</h2>
+  <dl>
+    <dt><code>title: String</code></dt>
+    <dd>The field owns the text. Moving a <code>String</code> into it transfers ownership to the struct.</dd>
+    <dt><code>title: &amp;'a str</code> in <code>struct BookmarkView&lt;'a&gt;</code></dt>
+    <dd>The struct declares the lifetime name <code>'a</code>. The field stores a slice whose source
+      must remain valid while the slice is used.</dd>
+    <dt><code>-&gt; BookmarkView&lt;'a&gt;</code> in a function signature</dt>
+    <dd>The caller receives the struct by value. If the title came from an input of type
+      <code>&amp;'a str</code>, the returned field still borrows that input's text.</dd>
+  </dl>
+  <p><a href="../lessons/0006-store-borrowed-text-in-a-struct.html#borrowed-title">Worked bookmark example</a> ·
+    <a href="https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html#in-struct-definitions">The Rust Book on lifetimes in struct definitions</a>.</p>
 
   <footer>
     <p>Primary reading: <a href="https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html">The Rust Book, “Validating References with Lifetimes”</a>.

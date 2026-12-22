@@ -125,7 +125,7 @@ println!("{} {}", name); // Invalid: the second placeholder has no argument.</co
   <section class="exercise" id="exercise-report" aria-labelledby="report-title">
     <h2 id="report-title">Exercise 1: print an aligned report</h2>
     <p>Create a fresh Cargo package and replace its generated program with your own implementation:</p>
-    <pre><code>cd "/home/dmedeiros/Documents/ChatGPT/Teach Me Rust"
+    <pre><code>cd "/home/dmedeiros/Projects/Teach Me Rust"
 cargo new --bin --vcs none exercises/aligned-report</code></pre>
     <p>Write a helper called <code>print_row</code> that borrows a filename and receives a byte count
       of type <code>usize</code>. Choose the function signature yourself.
@@ -161,7 +161,7 @@ cargo run --manifest-path exercises/aligned-report/Cargo.toml</code></pre>
 
   <section class="exercise" id="exercise-label" aria-labelledby="label-title">
     <h2 id="label-title">Exercise 2: return a formatted label</h2>
-    <pre><code>cd "/home/dmedeiros/Documents/ChatGPT/Teach Me Rust"
+    <pre><code>cd "/home/dmedeiros/Projects/Teach Me Rust"
 cargo new --bin --vcs none exercises/formatted-label</code></pre>
     <p>Write a helper named <code>make_label</code> that borrows text and takes a job ID of type
       <code>u32</code>. It returns an owned String and does no printing. Choose the signature and

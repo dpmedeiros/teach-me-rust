@@ -91,7 +91,7 @@ fn main() {
 
   <h2 id="run">Predict the output, then run</h2>
   <p>Open <a href="../exercises/borrowing/src/main.rs"><code>src/main.rs</code></a> and run the supplied project:</p>
-  <pre><code>cd "/home/dmedeiros/Documents/ChatGPT/Teach Me Rust/exercises/borrowing"
+  <pre><code>cd "/home/dmedeiros/Projects/Teach Me Rust/exercises/borrowing"
 cargo run</code></pre>
   <details>
     <summary>Compare output and cleanup</summary>
@@ -177,7 +177,7 @@ fn main() {
       a poisoned mutex, which can happen after a thread panics while holding it.</p>
     <p>Run the saved <a href="../exercises/borrowing/examples/guard_in_caller.rs">guard example</a>
       from the borrowing project. Cargo treats a file in <code>examples/</code> as an example executable:</p>
-    <pre><code>cd "/home/dmedeiros/Documents/ChatGPT/Teach Me Rust/exercises/borrowing"
+    <pre><code>cd "/home/dmedeiros/Projects/Teach Me Rust/exercises/borrowing"
 cargo run --offline --example guard_in_caller</code></pre>
     <p>Expected output:</p>
     <pre><code>taken: true, remaining: 0
@@ -258,7 +258,7 @@ fn main() {
   <p>Create a separate Cargo project for each exercise, then replace its generated
     <code>src/main.rs</code> with your own program. Choose the function signatures yourself.
     Use the standard library; no dependencies are needed.</p>
-  <pre><code>cd "/home/dmedeiros/Documents/ChatGPT/Teach Me Rust"
+  <pre><code>cd "/home/dmedeiros/Projects/Teach Me Rust"
 cargo new exercises/text-report
 cargo new exercises/unquote</code></pre>
   <p>Inside each project, use <code>cargo check</code> while writing and <code>cargo run</code>
